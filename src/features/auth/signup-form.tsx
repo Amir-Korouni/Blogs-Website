@@ -25,6 +25,8 @@ import { useActionState, useState } from "react";
 import { startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { authControllerRegister } from "@/shared/api/generated";
+import { ApiError } from "@/shared/lib/error/api.error";
+import { notificationManager } from "@/shared/lib/notifications/notifications";
 
 export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
   const initialState: signupState = { errors: {}, message: null };
@@ -48,7 +50,6 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
       const password = formData.get("password");
 
       if (
-        typeof name !== "string" ||
         typeof username !== "string" ||
         typeof email !== "string" ||
         typeof password !== "string"
@@ -65,9 +66,22 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
 
       console.log(response);
 
-      route.push("/signin");
+      if (!response) {
+        const appError = new ApiError(new Error(response) ?? "Signup failed");
+        notificationManager.error(appError.name, appError.displayMessage);
+        return;
+      }
+
+      notificationManager.success(
+        "Login Successfull",
+        `Welcome to our website.`,
+      );
+      route.replace("/signin");
     } catch (error) {
-      setAuthError(`Sign up failed. Please try again. Error: ${error}`);
+      const appError = new ApiError(
+        error instanceof Error ? error : new Error(String(error)),
+      );
+      notificationManager.error(appError.name, appError.displayMessage);
     } finally {
       setIsSubmitting(false);
     }

@@ -1,7 +1,7 @@
 import { DataTable } from "@/components/data-table";
 import { Button } from "@/shared/ui/button";
 import { Plus } from "lucide-react";
-import Pagination from "@/components/dashboard/PagePagination";
+import Pagination from "@/entities/dashboard/ui/PagePagination";
 import Link from "next/link";
 import Search from "@/features/public/Search";
 import { auth } from "@/shared/lib/auth/auth";

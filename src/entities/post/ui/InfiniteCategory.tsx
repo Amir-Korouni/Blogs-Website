@@ -1,8 +1,8 @@
 "use client";
 
 import { useInfiniteCategory } from "@/hooks/useInfinite";
-import PostCard from "@/components/posts/PostCard";
-import InfiniteScrollTrigger from "@/components/posts/InfiniteScrollTrigger";
+import PostCard from "@/entities/post/ui/PostCard";
+import InfiniteScrollTrigger from "@/entities/post/ui/InfiniteScrollTrigger";
 
 type Props = {
   categoryId: number | undefined;
@@ -21,7 +21,9 @@ export default function InfiniteCategory({ categoryId }: Props) {
   if (isPending) return <p>Loading...</p>;
   if (isError) return <p>Something went wrong.</p>;
 
-  const posts = data.pages.flatMap((page) => {return page.data});
+  const posts = data.pages.flatMap((page) => {
+    return page.data;
+  });
 
   return (
     <>

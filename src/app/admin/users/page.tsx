@@ -1,6 +1,6 @@
-import Pagination from "@/components/dashboard/PagePagination";
-import DataTableUsers from "@/components/users/DataTableUsers";
-import UeserSectionCard from "@/components/users/UserSectionCards";
+import Pagination from "@/entities/dashboard/ui/PagePagination";
+import DataTableUsers from "@/entities/user/ui/DataTableUsers";
+import UeserSectionCard from "@/entities/user/ui/UserSectionCards";
 import { auth } from "@/shared/lib/auth/auth";
 import { usersControllerGetUsers } from "@/shared/api/generated";
 import { Suspense } from "react";

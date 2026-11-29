@@ -1,6 +1,6 @@
 import Search from "@/features/public/Search";
 import { Metadata } from "next";
-import InfinitePosts from "@/components/posts/InfinitePosts";
+import InfinitePosts from "@/features/infinite-posts/ui/InfinitePosts";
 import { postsControllerGetPosts } from "@/shared/api/generated";
 
 export const metadata: Metadata = {

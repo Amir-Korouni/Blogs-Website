@@ -1,4 +1,4 @@
-import CategoryCard from "@/components/category/CategoryCard";
+import CategoryCard from "@/entities/category/ui/CategoryCard";
 import { CategoriesList } from "@/shared/config/dropDownLists.config";
 
 const Categories = () => {

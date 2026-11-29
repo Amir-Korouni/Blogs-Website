@@ -1,7 +1,6 @@
 import Footer from "@/widgets/Footer/Footer";
 import Navbar from "@/widgets/Navbar/Navbar";
 import QueryProvider from "@/components/providers/QueryProvider";
-import { Toaster } from "@/shared/ui/sonner";
 import { ThemeProvider } from "next-themes";
 
 export default function PublicLayout({
@@ -17,7 +16,6 @@ export default function PublicLayout({
           <main>{children}</main>
           <Footer />
         </ThemeProvider>
-        <Toaster />
       </QueryProvider>
     </>
   );

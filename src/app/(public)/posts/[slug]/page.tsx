@@ -1,4 +1,4 @@
-import PostArticle from "@/components/posts/PostArticle";
+import PostArticle from "@/entities/post/ui/PostArticle";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 

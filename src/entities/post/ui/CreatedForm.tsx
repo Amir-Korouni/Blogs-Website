@@ -24,11 +24,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../../shared/ui/select";
-import { postsControllerCreatePost } from "@/app/api/generated";
-import { Input } from "../../shared/ui/input";
+} from "../../../shared/ui/select";
+import { Input } from "../../../shared/ui/input";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { postsControllerCreatePost } from "@/shared/api/generated";
 
 const formSchema = z.object({
   title: z

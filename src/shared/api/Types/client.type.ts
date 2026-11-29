@@ -1,12 +1,11 @@
-import { AxiosResponseHeaders, RawAxiosHeaders } from "axios";
-import { AppHttpError } from "../Error/client.error";
+import { apiError } from "../Error/client.error";
 
-export type ClientType<T extends object = any> =
+export type ClientType<T extends object> =
   | {
       isOk: true;
       data: T;
     }
   | {
       isOk: false;
-      error: AppHttpError;
+      error: apiError;
     };

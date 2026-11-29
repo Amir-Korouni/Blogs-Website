@@ -23,7 +23,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "../../shared/ui/alert-dialog";
+} from "../../../shared/ui/alert-dialog";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useUsersControllerDeleteUser } from "@/shared/api/generated";

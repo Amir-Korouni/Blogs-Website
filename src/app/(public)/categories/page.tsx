@@ -1,4 +1,4 @@
-import CategoryCardPage from "@/components/category/CategoryCardPage";
+import CategoryCardPage from "@/entities/category/ui/CategoryCardPage";
 import { categoriesControllerGetCategories } from "@/shared/api/generated";
 
 const Categories = async () => {

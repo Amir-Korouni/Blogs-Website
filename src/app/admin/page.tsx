@@ -1,6 +1,6 @@
 import { SectionCards } from "@/components/section-cards";
 import { DataTable } from "@/components/data-table";
-import Pagination from "@/components/dashboard/PagePagination";
+import Pagination from "@/entities/dashboard/ui/PagePagination";
 import { auth } from "@/shared/lib/auth/auth";
 import { redirect } from "next/navigation";
 import AuthProtected from "@/shared/lib/auth/auth-Protected";

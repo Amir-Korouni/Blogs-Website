@@ -1,4 +1,4 @@
-import PostCard from "@/components/posts/PostCard";
+import PostCard from "@/entities/post/ui/PostCard";
 import { Button } from "@/shared/ui/button";
 import { navLinks } from "@/shared/config/navigation.config";
 import { Posts } from "@/shared/Types/general.type";
@@ -19,7 +19,7 @@ const LatestSection = ({ posts }: latestSectionprops) => {
               Recent articles from DEVLOG
             </h3>
           </section>
-          <section className="w-[60%] min-h-[70%]">
+          <section className="min-w-[60%] min-h-[70%]">
             <div
               className="w-full
                 grid

@@ -25,6 +25,7 @@ import axios from "axios";
 import type { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
 
 import type { MediaControllerUploadBody } from "../models";
+import { apiClient } from "../../client.service";
 
 const withQueryKey = <T extends object, K>(
   query: T,
@@ -54,11 +55,11 @@ export const mediaControllerUpload = (
   const formData = new FormData();
   formData.append(`file`, mediaControllerUploadBody.file);
 
-  return axios.post(`/media/upload`, formData, options);
+  return apiClient.post(`/media/upload`, formData, options);
 };
 
 export const getMediaControllerUploadUrl = () => {
-  return axios
+  return apiClient
     .create({
       baseURL: "",
       params: null,
@@ -154,14 +155,14 @@ export const mediaControllerGetFile = (
   id: number,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<Blob>> => {
-  return axios.get(`/media/${id}`, {
+  return apiClient.get(`/media/${id}`, {
     responseType: "blob",
     ...options,
   });
 };
 
 export const getMediaControllerGetFileUrl = (id: number) => {
-  return axios
+  return apiClient
     .create({
       baseURL: "",
       params: null,
@@ -331,11 +332,11 @@ export const mediaControllerRemove = (
   id: number,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<void>> => {
-  return axios.delete(`/media/${id}`, options);
+  return apiClient.delete(`/media/${id}`, options);
 };
 
 export const getMediaControllerRemoveUrl = (id: number) => {
-  return axios
+  return apiClient
     .create({
       baseURL: "",
       params: null,

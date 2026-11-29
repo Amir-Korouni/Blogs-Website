@@ -22,7 +22,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "../../shared/ui/alert-dialog";
+} from "../../../shared/ui/alert-dialog";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -43,6 +43,7 @@ export function DataTableTags({ tag, accessToken }: TagsTableProps) {
         Authorization: `Bearer ${accessToken}`,
       },
     },
+
     mutation: {
       onSuccess: () => {
         toast.success("Delete Tag was successfully");
@@ -54,7 +55,7 @@ export function DataTableTags({ tag, accessToken }: TagsTableProps) {
       },
       onError: (error) => {
         console.error("Failed to delete tag:", error);
-        toast.error("Failed to delete tag.");
+        toast.error(error.message);
       },
     },
   });

@@ -20,6 +20,9 @@ import { useActionState, useState } from "react";
 import { signInUp } from "@/shared/config/navigation.config";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { toast } from "sonner";
+import { notificationManager } from "@/shared/lib/notifications/notifications";
+import { ApiError } from "@/shared/lib/error/api.error";
 
 export function LoginForm({
   className,
@@ -31,57 +34,46 @@ export function LoginForm({
     initialState,
   );
 
-  const [authError, setAuthError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const route = useRouter();
 
   const handleSubmit = async (formData: FormData) => {
-    setAuthError(null);
     setIsSubmitting(true);
 
     try {
       const email = formData.get("email");
       const password = formData.get("password");
+
       if (typeof email !== "string" || typeof password !== "string") {
-        setAuthError("Invalid form data.");
+        toast.error("Invalid form data");
         return;
       }
 
-      /**
-       * @description Now we request to back-end and wait for response
-       */
       const response = await signIn("credentials", {
         email,
         password,
         redirect: false,
       });
-      console.log(response);
 
-      /**
-       * Test api
-       */
-      if (response?.error) {
-        const ErrObj = {
-          message: `Authentication failed. Error: ${response.error}.`,
-          status: `Error status: ${response.status}`,
-          errorcode: `Error code: ${response.code}`,
-        };
-        console.error(ErrObj);
-      } else {
-        const successObj = {
-          message: `Authentication successful.`,
-          status: `status: ${response.status}`,
-        };
-        console.log(successObj);
+      if (!response || response.error) {
+        const appError = new ApiError(
+          new Error(response?.error ?? "Authentication failed"),
+        );
+
+        notificationManager.error("Login Error", appError.displayMessage);
+        return;
       }
 
-      /**
-       * @description Navigate to / (home)
-       */
-      route.replace(`/dashboard`);
+      notificationManager.success("Login Successful", "Welcome back!");
+
+      route.replace("/");
     } catch (error) {
-      setAuthError(`Sign in failed. Please try again.Error is ${error}`);
+      const appError = new ApiError(
+        error instanceof Error ? error : new Error(String(error)),
+      );
+
+      notificationManager.error("Login Error", appError.displayMessage);
     } finally {
       setIsSubmitting(false);
     }

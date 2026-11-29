@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback } from "react";
-import InfiniteScrollTrigger from "@/components/posts/InfiniteScrollTrigger";
+import InfiniteScrollTrigger from "@/entities/post/ui/InfiniteScrollTrigger";
 import { useSearchParams } from "next/navigation";
-import PostCard from "./PostCard";
+import PostCard from "../../../entities/post/ui/PostCard";
 import { useInfinitePosts } from "@/shared/hooks/useInfinite";
 
 export default function InfinitePosts() {

@@ -32,11 +32,11 @@ export const authControllerRegister = (
   createUserModels: CreateUserModels,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<void>> => {
-  return axios.post(`/auth/register`, createUserModels, options);
+  return apiClient.post(`/auth/register`, createUserModels, options);
 };
 
 export const getAuthControllerRegisterUrl = () => {
-  return axios
+  return apiClient
     .create({
       baseURL: "",
       params: null,

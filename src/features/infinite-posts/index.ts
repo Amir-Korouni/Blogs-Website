@@ -1,3 +1,6 @@
+import { postsControllerGetPosts } from "@/shared/api/generated";
+import { Posts } from "@/shared/Types/general.type";
+
 /**
  * The Target defines the domain-specific interface used by the client code.
  */
@@ -63,8 +66,31 @@ clientCode(adapter);
 
 // ==================================================================== My Code
 
-class infiniteScroll {
-  constructor() {}
+class FirstPosts {
+  public async getFirstFourPosts(): Promise<Posts[]> {
+    const data = await postsControllerGetPosts();
+    return data.data;
+  }
+}
 
-  getFirstFourPosts() {}
+class MorePosts {
+  public async getMorePosts(): Promise<Posts[]> {
+    const moreData = await postsControllerGetPosts({
+
+    });
+    return moreData.data;
+  }
+}
+
+class PostAdapter extends FirstPosts {
+  private _adaptee: MorePosts;
+  constructor(adaptee: MorePosts) {
+    super();
+    this._adaptee = adaptee;
+  }
+
+  public async requestAdapter(): Promise<Posts[]> {
+    const result = await this._adaptee.getMorePosts();
+    return result;
+  }
 }

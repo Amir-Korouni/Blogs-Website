@@ -1,5 +1,5 @@
 import notFound from "@/app/not-found";
-import InfiniteCategory from "@/components/posts/InfiniteCategory";
+import InfiniteCategory from "@/entities/post/ui/InfiniteCategory";
 import { categoriesControllerGetCategories } from "@/shared/api/generated";
 import { Metadata } from "next";
 import { cache } from "react";

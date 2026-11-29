@@ -6,7 +6,8 @@ import ThemeProvider from "@/components/providers/ThemeProvider";
 import { Lora } from "next/font/google";
 import { cn } from "@/shared/lib/utils";
 import Provider from "@/components/providers";
-import { Toaster } from "@/shared/ui/toast";
+import { Toaster } from "sonner";
+// import { Toaster } from "sonner";
 
 const lora = Lora({ subsets: ["latin"], variable: "--font-serif" });
 
@@ -80,7 +81,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-background text-foreground)]">
         <ThemeProvider>
           <Provider>{children}</Provider>
-          <Toaster />
+          <Toaster
+            closeButton
+            expand
+            richColors
+            theme="dark"
+            toastOptions={{
+              style: {
+                background: "#19191e",
+                color: "#ffffff",
+                border: "1px solid #3F0071",
+              },
+            }}
+          />
         </ThemeProvider>
       </body>
     </html>

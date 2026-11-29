@@ -12,17 +12,18 @@ import Link from "next/link";
 import { auth, logout } from "@/shared/lib/auth/auth";
 import { redirect } from "next/navigation";
 import { Form } from "@base-ui/react";
-import DashboardHeader from "@/components/dashboard/dashboardHeader";
+import DashboardHeader from "@/entities/dashboard/ui/dashboardHeader";
 import EditPass from "@/features/dashboard/EditPass";
 
 import { Suspense } from "react";
-import { PostGrid } from "@/components/posts/PostGrid";
+import { PostGrid } from "@/entities/post/ui/PostGrid";
 import Loading from "./loading";
 import EditDialog from "@/features/dashboard/EditDialog";
 import {
   postsControllerGetPosts,
   usersControllerGetMyProfile,
 } from "@/shared/api/generated";
+import LogoutDialog from "@/features/dashboard/LogoutDialog";
 
 const Page = async () => {
   const session = await auth();
@@ -96,9 +97,10 @@ const Page = async () => {
                     </div>
 
                     <div>
-                      <Form action={logout}>
+                      {/* <Form action={logout}>
                         <Button type="submit">Logout</Button>
-                      </Form>
+                      </Form> */}
+                      <LogoutDialog />
                     </div>
                   </div>
                 </div>
