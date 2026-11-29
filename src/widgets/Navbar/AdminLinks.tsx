@@ -1,5 +1,5 @@
 "use client";
-import { SidebarMenuButton } from "@/widgets/admin-sidebar/sidebar";
+import { SidebarMenuButton } from "@/widgets/admin/sidebar";
 import { clsx } from "cn";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,7 +11,7 @@ import {
   SidebarGroupContent,
   SidebarMenu,
   SidebarMenuItem,
-} from "@/widgets/admin-sidebar/sidebar";
+} from "@/widgets/admin/sidebar";
 import { CirclePlusIcon, MailIcon } from "lucide-react";
 
 type globalType = {

@@ -1,5 +1,5 @@
 import { SectionCards } from "@/components/section-cards";
-import { DataTable } from "@/components/data-table";
+import { DataTable } from "@/widgets/admin/data-table";
 import Pagination from "@/entities/dashboard/ui/PagePagination";
 import { auth } from "@/shared/lib/auth/auth";
 import { redirect } from "next/navigation";

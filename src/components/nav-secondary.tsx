@@ -8,7 +8,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/widgets/admin-sidebar/sidebar";
+} from "@/widgets/admin/sidebar";
 import Link from "next/link";
 
 export function NavSecondary({

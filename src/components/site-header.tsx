@@ -1,5 +1,5 @@
 import { Separator } from "@/shared/ui/separator";
-import { SidebarTrigger } from "@/widgets/admin-sidebar/sidebar";
+import { SidebarTrigger } from "@/widgets/admin/sidebar";
 
 export function SiteHeader() {
   return (

@@ -1,4 +1,5 @@
 import PostArticle from "@/entities/post/ui/PostArticle";
+import { postsControllerGetPost } from "@/shared/api/generated";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -10,20 +11,15 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata | undefined> {
   const { slug } = await params;
-  const postDetail = await getPostDetail(slug);
-  if (!postDetail.isOk) {
-    console.log(postDetail.error.message);
-    postDetail.error.redirect();
-    return;
-  }
+  const postDetail = await postsControllerGetPost(Number(slug));
 
-  if (postDetail.data.length === 0) {
+  if (!postDetail.data) {
     return {
       title: "Page not found.",
     };
   }
 
-  const post = postDetail.data[0];
+  const post = postDetail.data;
 
   return {
     title: post.title,
@@ -34,32 +30,28 @@ export async function generateMetadata({
 const Page = async ({ params }: PageProps) => {
   const { slug } = await params;
   console.log("SLUG:", slug);
-  const postDetail = await getPostDetail(slug);
-  if (!postDetail.isOk) {
-    console.log(postDetail.error.message);
-    postDetail.error.redirect();
-    return;
-  }
+  const postDetail = await postsControllerGetPost(Number(slug));
 
-  if (postDetail.data.length === 0) {
+  if (!postDetail.data) {
     notFound();
   }
-  const post = postDetail.data[0];
+  const post = postDetail.data;
 
   return (
     <>
       <main>
         <section className="w-full h-[40vh] flex flex-col justify-center items-center gap-10">
           <h2 className="text-[clamp(1.8rem,4vw,3rem)] font-bold">
-            {post.category}
+            {post.category.name}
           </h2>
           <h3 className="w-full text-center text-[clamp(1.8rem,4vw,3rem)]">
             {post.title}
           </h3>
           <div className="w-[30%] md:w-[50%] max-sm:w-[80%] flex justify-between items-center">
-            <p>{post.author}</p>
-            <p>{post.publishedAt}</p>
-            <p>{post.readingTime}</p>
+            <p>{post.author.username}</p>
+            <time dateTime={post.createdAt}>
+              {new Date(post.createdAt).toLocaleDateString()}
+            </time>
           </div>
         </section>
         <section className="w-full border-t border-t-px">

@@ -1,4 +1,4 @@
-import { DataTable } from "@/components/data-table";
+import { DataTable } from "@/widgets/admin/data-table";
 import { Button } from "@/shared/ui/button";
 import { Plus } from "lucide-react";
 import Pagination from "@/entities/dashboard/ui/PagePagination";

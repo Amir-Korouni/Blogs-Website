@@ -337,12 +337,12 @@ export function usePostsControllerGetPosts<
 export const postsControllerGetPost = (
   id: number,
   options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return axios.get(`/posts/${id}`, options);
+): Promise<AxiosResponse<Posts>> => {
+  return apiClient.get(`/posts/${id}`, options);
 };
 
 export const getPostsControllerGetPostUrl = (id: number) => {
-  return axios
+  return apiClient
     .create({
       baseURL: "",
       params: null,

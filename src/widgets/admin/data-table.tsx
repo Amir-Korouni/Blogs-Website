@@ -24,10 +24,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "../shared/ui/alert-dialog";
+} from "../../shared/ui/alert-dialog";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { usePostsControllerDeletePost } from "@/shared/api/generated";
+import { AxiosError } from "axios";
+import { ApiError } from "@/shared/lib/error/api.error";
+import { notificationManager } from "@/shared/lib/notifications/notifications";
 
 type PostTableProps = {
   data: Posts[];
@@ -45,14 +48,22 @@ export function DataTable({ data: posts, accessToken }: PostTableProps) {
       },
     },
     mutation: {
-      onSuccess: () => {
+      onSuccess: (obj) => {
+        notificationManager.success("Login Successful", obj.status.toString());
         setSelectedPostId(null);
         queryClient.invalidateQueries({
           queryKey: ["/posts"],
         });
       },
-      onError: () => {
-        console.error("Failed to delete post");
+      onError: (error: Error | AxiosError) => {
+        const appError = new ApiError(
+          new Error(error.message ?? "Delete Post failed."),
+        );
+
+        notificationManager.error(
+          "Delete Post Failed",
+          appError.displayMessage,
+        );
       },
     },
   });

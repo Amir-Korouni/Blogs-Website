@@ -1,5 +1,4 @@
 import EditorClient from "@/features/admin/posts/EditorClient.tsx";
-import { auth } from "@/shared/lib/auth/auth";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -7,10 +6,6 @@ export const metadata: Metadata = {
 };
 
 const Page = async () => {
-  const session = await auth();
-
-  console.log("Session:", session);
-
   return (
     <>
       <div className="flex flex-1 flex-col">

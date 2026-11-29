@@ -12,7 +12,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/widgets/admin-sidebar/sidebar";
+} from "@/widgets/admin/sidebar";
 import { CommandIcon } from "lucide-react";
 import Link from "next/link";
 import { navSec } from "@/shared/Types/admin.type";

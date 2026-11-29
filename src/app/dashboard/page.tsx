@@ -9,9 +9,8 @@ import {
 } from "@/shared/ui/card";
 import { MoveRightIcon } from "lucide-react";
 import Link from "next/link";
-import { auth, logout } from "@/shared/lib/auth/auth";
+import { auth } from "@/shared/lib/auth/auth";
 import { redirect } from "next/navigation";
-import { Form } from "@base-ui/react";
 import DashboardHeader from "@/entities/dashboard/ui/dashboardHeader";
 import EditPass from "@/features/dashboard/EditPass";
 
@@ -24,6 +23,8 @@ import {
   usersControllerGetMyProfile,
 } from "@/shared/api/generated";
 import LogoutDialog from "@/features/dashboard/LogoutDialog";
+import MediaGetTest from "@/entities/media/MediaUploadTest";
+import AvatarUpload from "@/features/dashboard/AvatarUpload";
 
 const Page = async () => {
   const session = await auth();
@@ -63,17 +64,7 @@ const Page = async () => {
 
               <CardContent>
                 <div className="flex flex-col sm:flex-row items-center sm:items-center gap-5">
-                  <div className="shrink-0 flex flex-col items-center gap-2">
-                    <img
-                      src="https://avatar.vercel.sh/shadcn1"
-                      alt="Avatar"
-                      width={120}
-                      height={120}
-                      className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover"
-                    />
-
-                    <h3 className="text-sm text-muted-foreground">Avatar</h3>
-                  </div>
+                  <AvatarUpload />
 
                   <div className="flex flex-col gap-5 w-full min-w-0 text-center sm:text-left">
                     <div>
@@ -101,6 +92,7 @@ const Page = async () => {
                         <Button type="submit">Logout</Button>
                       </Form> */}
                       <LogoutDialog />
+                      <MediaGetTest />
                     </div>
                   </div>
                 </div>

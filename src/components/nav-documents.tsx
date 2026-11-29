@@ -15,7 +15,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@/widgets/admin-sidebar/sidebar";
+} from "@/widgets/admin/sidebar";
 import {
   MoreHorizontalIcon,
   FolderIcon,
