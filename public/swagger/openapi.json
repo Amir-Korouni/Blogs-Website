@@ -204,7 +204,7 @@
     },
     "/auth/logout": {
       "post": {
-        "description": "Invalidates the current access token.",
+        "description": "Revokes the current session and clears the refresh token cookie.",
         "operationId": "AuthController_logout",
         "parameters": [],
         "responses": {
@@ -213,6 +213,14 @@
         },
         "security": [{ "bearer": [] }],
         "summary": "User logout",
+        "tags": ["Auth"]
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "responses": { "200": { "description": "" } },
         "tags": ["Auth"]
       }
     },
@@ -301,61 +309,15 @@
             }
           },
           {
-            "description": "Search posts by title or content",
+            "name": "skip",
             "required": false,
-            "name": "search",
             "in": "query",
+            "description": "Number of posts to skip for infinite scrolling",
             "schema": {
-              "maxLength": 100,
-              "example": "NestJS",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Filter posts by category ID",
-            "required": false,
-            "name": "categoryId",
-            "in": "query",
-            "schema": { "minimum": 1, "example": 1, "type": "number" }
-          },
-          {
-            "description": "Filter posts by author ID",
-            "required": false,
-            "name": "authorId",
-            "in": "query",
-            "schema": { "minimum": 1, "example": 1, "type": "number" }
-          },
-          {
-            "description": "Filter posts by publication status",
-            "required": false,
-            "name": "status",
-            "in": "query",
-            "schema": {
-              "example": "published",
-              "type": "string",
-              "enum": ["draft", "published"]
-            }
-          },
-          {
-            "description": "Field used to sort posts",
-            "required": false,
-            "name": "sortBy",
-            "in": "query",
-            "schema": {
-              "example": "createdAt",
-              "type": "string",
-              "enum": ["createdAt", "updatedAt", "title"]
-            }
-          },
-          {
-            "description": "Sorting direction",
-            "required": false,
-            "name": "sortOrder",
-            "in": "query",
-            "schema": {
-              "example": "DESC",
-              "type": "string",
-              "enum": ["ASC", "DESC"]
+              "minimum": 0,
+              "default": 0,
+              "example": 0,
+              "type": "number"
             }
           }
         ],
@@ -442,22 +404,87 @@
     },
     "/posts/admin/all": {
       "get": {
-        "description": "Retrieves a published post by its ID.",
+        "description": "Retrieves all posts, including unpublished posts. Admin access only.",
         "operationId": "PostsController_getAllPostsForAdmin",
         "parameters": [
           {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": { "example": 1, "type": "number" }
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search posts by title or content",
+            "schema": {
+              "maxLength": 100,
+              "example": "NestJS",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "description": "Filter posts by category ID",
+            "schema": { "minimum": 1, "example": 1, "type": "number" }
+          },
+          {
+            "name": "authorId",
+            "required": false,
+            "in": "query",
+            "description": "Filter posts by author ID",
+            "schema": { "minimum": 1, "example": 1, "type": "number" }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filter posts by publication status",
+            "schema": {
+              "example": "published",
+              "type": "string",
+              "enum": ["draft", "published"]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Field used to sort posts",
+            "schema": {
+              "example": "createdAt",
+              "type": "string",
+              "enum": ["createdAt", "updatedAt", "title"]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sorting direction",
+            "schema": {
+              "example": "DESC",
+              "type": "string",
+              "enum": ["ASC", "DESC"]
+            }
+          },
+          {
+            "name": "skip",
+            "required": false,
+            "in": "query",
+            "description": "Number of posts to skip for infinite scrolling",
+            "schema": {
+              "minimum": 0,
+              "default": 0,
+              "example": 0,
+              "type": "number"
+            }
           }
         ],
         "responses": {
-          "200": { "description": "Post retrieved successfully." },
-          "400": { "description": "Invalid post ID." },
-          "404": { "description": "Post not found." }
+          "200": { "description": "Posts retrieved successfully." },
+          "401": { "description": "Unauthorized." },
+          "403": { "description": "Admin access required." }
         },
-        "summary": "Get post by ID",
+        "security": [{ "bearer": [] }],
+        "summary": "Get all posts for admin",
         "tags": ["Posts"]
       }
     },
@@ -731,9 +758,10 @@
         "tags": ["Media"]
       }
     },
-    "/media/{id}": {
+    "/media/{id}/access": {
       "get": {
-        "operationId": "MediaController_getFile",
+        "description": "Redirects to a temporary signed URL if the media is publicly accessible.",
+        "operationId": "MediaController_getAccess",
         "parameters": [
           {
             "name": "id",
@@ -744,21 +772,120 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "File retrieved successfully",
-            "content": {
-              "application/octet-stream": {
-                "schema": { "type": "string", "format": "binary" }
+          "302": {
+            "description": "Redirect to the signed media URL",
+            "headers": {
+              "Location": {
+                "description": "Temporary signed URL",
+                "schema": { "type": "string" }
               }
             }
           },
-          "401": { "description": "Unauthorized" },
+          "403": { "description": "Media is not publicly accessible" },
           "404": { "description": "Media not found" }
         },
-        "security": [{ "bearer": [] }],
-        "summary": "Download a media file",
+        "summary": "Get public access to a media file",
         "tags": ["Media"]
-      },
+      }
+    },
+    "/media/avatar": {
+      "patch": {
+        "operationId": "MediaController_updateAvatar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MediaIdModel" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Avatar updated successfully" },
+          "400": { "description": "Invalid media type" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Media does not belong to the user" },
+          "404": { "description": "Media or user not found" },
+          "409": { "description": "Media is already used elsewhere" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Update user avatar",
+        "tags": ["Media"]
+      }
+    },
+    "/media/posts/{postId}": {
+      "post": {
+        "description": "Attaches an uploaded image to the specified post as its cover.",
+        "operationId": "MediaController_attachToPost",
+        "parameters": [
+          {
+            "name": "postId",
+            "required": true,
+            "in": "path",
+            "description": "Post ID",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MediaIdModel" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Media attached to post successfully" },
+          "400": { "description": "Invalid media type" },
+          "401": { "description": "Unauthorized" },
+          "403": {
+            "description": "Admin access required or media ownership violation"
+          },
+          "404": { "description": "Post or media not found" },
+          "409": { "description": "Media is already used in another location" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Attach media to a post cover (Admin only)",
+        "tags": ["Media"]
+      }
+    },
+    "/media/blocks/{blockId}": {
+      "post": {
+        "description": "Attaches an uploaded image to the specified block.",
+        "operationId": "MediaController_attachToBlock",
+        "parameters": [
+          {
+            "name": "blockId",
+            "required": true,
+            "in": "path",
+            "description": "Block ID",
+            "schema": { "example": 1, "type": "number" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MediaIdModel" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Media attached to block successfully" },
+          "400": { "description": "Invalid media type" },
+          "401": { "description": "Unauthorized" },
+          "403": {
+            "description": "Admin access required or media ownership violation"
+          },
+          "404": { "description": "Block or media not found" },
+          "409": { "description": "Media is already used in another location" }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Attach media to a block (Admin only)",
+        "tags": ["Media"]
+      }
+    },
+    "/media/{id}": {
       "delete": {
         "operationId": "MediaController_remove",
         "parameters": [
@@ -921,7 +1048,7 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/CreateBlockModel" }
+              "schema": { "$ref": "#/components/schemas/UpdateBlockModel" }
             }
           }
         },
@@ -946,7 +1073,7 @@
           }
         ],
         "responses": {
-          "200": { "description": "Block deleted successfully" },
+          "204": { "description": "Block deleted successfully" },
           "401": { "description": "Unauthorized" },
           "403": { "description": "Forbidden - Admin access required" },
           "404": { "description": "Block not found" }
@@ -979,6 +1106,7 @@
           "201": { "description": "Block created successfully" },
           "400": { "description": "Invalid block data" },
           "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
           "404": { "description": "Post not found" }
         },
         "security": [{ "bearer": [] }],
@@ -1196,7 +1324,51 @@
         },
         "required": ["title", "content", "excerpt", "categoryId"]
       },
-      "UpdatePostModels": { "type": "object", "properties": {} },
+      "UpdatePostModels": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Post title",
+            "example": "Getting Started with NestJS",
+            "maxLength": 200
+          },
+          "content": {
+            "type": "string",
+            "description": "Post content",
+            "example": "NestJS is a progressive Node.js framework..."
+          },
+          "excerpt": {
+            "type": "string",
+            "description": "Short summary of the post",
+            "example": "An introduction to NestJS and its main features."
+          },
+          "status": {
+            "type": "string",
+            "description": "Post publication status",
+            "enum": ["draft", "published"],
+            "example": "draft"
+          },
+          "categoryId": {
+            "type": "number",
+            "description": "ID of the post category",
+            "example": 1,
+            "minimum": 1
+          },
+          "tagIds": {
+            "description": "List of tag IDs associated with the post",
+            "example": [1, 2, 3],
+            "type": "array",
+            "items": { "type": "number" }
+          },
+          "coverMediaId": {
+            "type": "number",
+            "description": "ID of the cover media",
+            "example": 1,
+            "minimum": 1
+          }
+        }
+      },
       "CreateCategoryModels": {
         "type": "object",
         "properties": {
@@ -1209,7 +1381,17 @@
         },
         "required": ["name"]
       },
-      "UpdateCategoryModels": { "type": "object", "properties": {} },
+      "UpdateCategoryModels": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Category name",
+            "example": "Programming",
+            "maxLength": 100
+          }
+        }
+      },
       "CreateTagModels": {
         "type": "object",
         "properties": {
@@ -1222,7 +1404,57 @@
         },
         "required": ["name"]
       },
-      "UpdateTagModels": { "type": "object", "properties": {} },
+      "UpdateTagModels": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Tag name",
+            "example": "NestJS",
+            "maxLength": 100
+          }
+        }
+      },
+      "MediaIdModel": {
+        "type": "object",
+        "properties": {
+          "mediaId": {
+            "type": "number",
+            "description": "ID of the uploaded media",
+            "example": 12
+          }
+        },
+        "required": ["mediaId"]
+      },
+      "UpdateBlockModel": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Type of the block",
+            "enum": ["text", "heading", "image", "code", "quote"],
+            "example": "text"
+          },
+          "content": {
+            "type": "string",
+            "description": "Block content",
+            "example": "Updated block content."
+          },
+          "position": {
+            "type": "number",
+            "description": "Position of the block",
+            "example": 2,
+            "minimum": 0
+          },
+          "mediaId": {
+            "type": "number",
+            "description": "Associated media ID. Send null to remove media.",
+            "example": 1,
+            "minimum": 1,
+            "nullable": true
+          }
+        }
+      },
       "CreateBlockModel": {
         "type": "object",
         "properties": {
@@ -1244,7 +1476,7 @@
             "minimum": 0
           },
           "mediaId": {
-            "type": "object",
+            "type": "number",
             "description": "Associated media ID",
             "example": 1,
             "minimum": 1,

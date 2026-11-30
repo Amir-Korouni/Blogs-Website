@@ -9,14 +9,14 @@ import {
 import { Button } from "@/shared/ui/button";
 import type { Posts } from "@/shared/Types/general.type";
 import { Heart, Bookmark } from "lucide-react";
+import Image from "next/image";
 
 type PostCardProps = {
   post: Posts;
 };
 
-// Temporary image until the backend provides post images.
-const PLACEHOLDER_IMAGE =
-"https://avatar.vercel.sh/shadcn1"
+// const PLACEHOLDER_IMAGE = "https://avatar.vercel.sh/shadcn1";
+
 const PostCard = ({ post }: PostCardProps) => {
   const formattedDate = new Intl.DateTimeFormat("en-US", {
     year: "numeric",
@@ -25,25 +25,36 @@ const PostCard = ({ post }: PostCardProps) => {
   }).format(new Date(post.createdAt));
 
   return (
-    <Card className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl">
-      {/* Cover Image */}
-      <div className="relative aspect-[16/9] w-full overflow-hidden">
-        <img
-          src={PLACEHOLDER_IMAGE}
-          alt={post.title}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
+    <Card className="w-full min-w-0 group flex flex-col overflow-hidden bg-card text-foreground rounded-xl border border-border transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+      <div className="group/image relative w-full aspect-video overflow-hidden">
+        {post.coverMedia?.url ? (
+          <Image
+            src={post.coverMedia.url}
+            alt={post.title}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+            className="object-cover transition-transform duration-500 group-hover/image:scale-105"
+          />
+        ) : (
+          <Image
+            src="/images/post-placeholder.jpg"
+            alt={post.title}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+            className="object-cover"
+          />
+        )}
 
         <Link
           href={`/categories/${post.category.slug}`}
-          className="absolute left-4 top-4 rounded-full border border-white/20 bg-black/60 px-3 py-1 text-xs font-medium text-white backdrop-blur-md transition-colors hover:bg-primary"
+          className="absolute left-4 top-4 z-10 rounded-full border border-white/20 bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-primary"
         >
           {post.category.name}
         </Link>
       </div>
 
       <CardHeader className="space-y-3 p-5 pb-2">
-        <CardTitle className="text-lg font-bold leading-snug">
+        <CardTitle className="line-clamp-2 text-lg font-bold leading-snug">
           <Link
             href={`/posts/${post.id}`}
             className="transition-colors duration-200 hover:text-primary"
@@ -58,19 +69,19 @@ const PostCard = ({ post }: PostCardProps) => {
           {post.excerpt}
         </p>
 
-        <div className="mt-auto flex flex-wrap gap-2 pt-2">
+        <div className="mt-auto flex flex-wrap gap-2 pt-3">
           {post.tags.map((tag) => (
-            <span
+            <Link
               key={tag.id}
-              className="rounded-md border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs text-primary"
+              href={`/tags/${tag.name}`}
+              className="rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground transition-all duration-200 hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
             >
               #{tag.name}
-            </span>
+            </Link>
           ))}
         </div>
       </CardContent>
 
-      {/* Author and Actions */}
       <CardFooter className="flex flex-col gap-4 border-t border-border px-5 py-4">
         <div className="flex w-full items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">

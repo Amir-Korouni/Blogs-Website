@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "@/app/globals.css";
 import AuthProtected from "@/shared/lib/auth/auth-Protected";
-import QueryProvider from "@/components/providers/QueryProvider";
+import QueryProvider from "@/shared/lib/providers/QueryProvider";
 
 export const metadata: Metadata = {
   title: {

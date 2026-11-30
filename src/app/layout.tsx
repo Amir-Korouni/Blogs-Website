@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "swagger-ui-react/swagger-ui.css";
 import { roboto } from "@/font/font";
-import ThemeProvider from "@/components/providers/ThemeProvider";
+import ThemeProvider from "@/shared/lib/providers/ThemeProvider";
 import { Lora } from "next/font/google";
 import { cn } from "@/shared/lib/utils";
-import Provider from "@/components/providers";
+import Provider from "@/shared/lib/providers";
 import { Toaster } from "sonner";
-// import { Toaster } from "sonner";
 
 const lora = Lora({ subsets: ["latin"], variable: "--font-serif" });
 

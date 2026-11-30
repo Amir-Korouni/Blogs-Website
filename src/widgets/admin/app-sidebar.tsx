@@ -2,8 +2,7 @@
 
 import * as React from "react";
 
-import { NavDocuments } from "@/components/nav-documents";
-import { NavSecondary } from "@/components/nav-secondary";
+import { NavSecondary } from "@/entities/admin/ui/nav-secondary";
 import {
   Sidebar,
   SidebarContent,
@@ -16,23 +15,11 @@ import {
 import { CommandIcon } from "lucide-react";
 import Link from "next/link";
 import { navSec } from "@/shared/Types/admin.type";
-import { NavUser } from "./nav-user";
+import { NavUser } from "../../entities/admin/ui/nav-user";
 import { dataNavAdmin } from "@/shared/config/adminLinks.config";
-import AdminNav from "../widgets/Navbar/AdminLinks";
-import { auth } from "@/shared/lib/auth/auth";
-import { useSession } from "next-auth/react";
-
-const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
-};
+import AdminNav from "../Navbar/AdminLinks";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const session = useSession();
-
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>

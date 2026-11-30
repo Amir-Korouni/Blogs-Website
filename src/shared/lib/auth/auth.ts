@@ -3,16 +3,78 @@ import { authConfig } from "./auth.config";
 import Credentials from "next-auth/providers/credentials";
 import { loginSchema } from "./auth.schema";
 import { authControllerLogin } from "@/shared/api/generated";
+import type { JWT } from "next-auth/jwt";
+import { apiClient } from "@/shared/api/client.service";
+
+function getAccessTokenExpiry(accessToken: string): number {
+  const [, payload] = accessToken.split(".");
+
+  if (!payload) {
+    throw new Error("Invalid access token");
+  }
+
+  const decodedPayload = JSON.parse(
+    Buffer.from(payload, "base64url").toString("utf-8"),
+  );
+
+  if (typeof decodedPayload.exp !== "number") {
+    throw new Error("Access token has no expiration time");
+  }
+
+  return decodedPayload.exp * 1000;
+}
+
+// Refresh Access Token and rotate Refresh Token
+async function refreshAccessToken(token: JWT): Promise<JWT> {
+  try {
+    if (!token.refreshCookie) {
+      throw new Error("Refresh cookie is missing");
+    }
+
+    const response = await apiClient.post(
+      "/auth/refresh",
+      {},
+      {
+        headers: {
+          Cookie: token.refreshCookie,
+        },
+      },
+    );
+
+    const setCookie = response.headers["set-cookie"];
+
+    const newRefreshCookie = setCookie
+      ?.find((cookie) => cookie.startsWith("refresh_token="))
+      ?.split(";")[0];
+
+    if (!response.data.accessToken || !newRefreshCookie) {
+      throw new Error("Invalid refresh response");
+    }
+
+    return {
+      ...token,
+      accessToken: response.data.accessToken,
+      refreshCookie: newRefreshCookie,
+      accessTokenExpires: getAccessTokenExpiry(response.data.accessToken),
+      error: undefined,
+    };
+  } catch (error) {
+    console.error("Refresh token error:", error);
+
+    return {
+      ...token,
+      error: "RefreshAccessTokenError",
+    };
+  }
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
+
   providers: [
     Credentials({
       name: "Credentials",
 
-      /**
-       * @description define a credential of our input forms.
-       */
       credentials: {
         email: {
           label: "email",
@@ -25,27 +87,30 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         },
       },
 
-      /**
-       *
-       * @param credentials
-       * @description check credentials data.
-       * @description send a request to back-end for recieve user data.
-       * @description get users data and return it to front-end.
-       * @returns users object that recieve from back-end to save in front.
-       */
       async authorize(credentials) {
         const parsedCredentials = loginSchema.safeParse(credentials);
 
-        if (!parsedCredentials.success) {
-          return null;
-        }
+        if (!parsedCredentials.success) return null;
 
         const { email, password } = parsedCredentials.data;
 
         try {
-          const response = await authControllerLogin({ email, password });
+          const response = await authControllerLogin({
+            email,
+            password,
+          });
 
           const { accessToken, user } = response.data;
+
+          const setCookie = response.headers["set-cookie"];
+
+          const refreshCookie = setCookie
+            ?.find((cookie) => cookie.startsWith("refresh_token="))
+            ?.split(";")[0];
+
+          if (!accessToken || !user || !refreshCookie) {
+            throw new Error("Invalid authentication response");
+          }
 
           return {
             id: String(user.id),
@@ -53,6 +118,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             name: user.username,
             role: user.role,
             accessToken,
+            refreshCookie,
           };
         } catch (error) {
           console.error("Authentication failed:", error);
@@ -63,35 +129,35 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
 
   callbacks: {
-    /**
-     * @param  {string}  token     Decrypted JSON Web Token
-     * @param  {object}  user      User object      (only available on sign in)
-     * @description Receives the returned user and stores necessary information in the JWT.
-     * @return {object}            JSON Web Token that will be saved
-     */
     async jwt({ token, user }) {
       if (user) {
-        token.id = user.id;
-        token.role = user.role;
-        token.name = user.name;
-        token.accessToken = user.accessToken;
+        return {
+          ...token,
+          id: user.id,
+          role: user.role,
+          name: user.name,
+          accessToken: user.accessToken,
+          refreshCookie: user.refreshCookie,
+          accessTokenExpires: getAccessTokenExpiry(user.accessToken),
+        };
       }
-      return token;
+
+      if (
+        token.accessTokenExpires &&
+        Date.now() < token.accessTokenExpires - 30_000
+      ) {
+        return token;
+      }
+
+      return refreshAccessToken(token);
     },
 
-    /**
-     *
-     * @param {object} session
-     * @param {string} token
-     * @description We give a session from decleration and our token to session for craete a sesion
-     * @description Conceptly we controls which information is exposed through the session.
-     * @returns {object}  our session
-     */
     async session({ session, token }) {
-      session.user.id = token.id;
-      session.user.role = token.role;
-      session.user.name = token.name;
-      session.user.accessToken = token.accessToken as string;
+      session.user.id = token.id ?? "";
+      session.user.role = token.role ?? "user";
+      session.user.name = token.name ?? "";
+      session.user.accessToken = token.accessToken ?? "";
+
       return session;
     },
   },
@@ -99,7 +165,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
 export async function logout() {
   "use server";
-  await signOut({
-    redirectTo: "/signin",
-  });
+
+  const session = await auth();
+
+  try {
+    if (session?.user.accessToken) {
+      await apiClient.post(
+        "/auth/logout",
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${session.user.accessToken}`,
+          },
+        },
+      );
+    }
+  } catch (error) {
+    console.error("Backend logout failed:", error);
+  } finally {
+    await signOut({
+      redirectTo: "/signin",
+    });
+  }
 }

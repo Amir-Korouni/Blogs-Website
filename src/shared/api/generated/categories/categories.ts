@@ -26,7 +26,7 @@ import type { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
 
 import type { CreateCategoryModels, UpdateCategoryModels } from "../models";
 import { apiClient } from "../../client.service";
-import { Category } from "@/shared/Types/general.type";
+import { Category, Posts } from "@/shared/Types/general.type";
 
 const withQueryKey = <T extends object, K>(
   query: T,

@@ -1,4 +1,3 @@
-import { Button } from "@/shared/ui/button";
 import {
   Card,
   CardContent,
@@ -23,7 +22,6 @@ import {
   usersControllerGetMyProfile,
 } from "@/shared/api/generated";
 import LogoutDialog from "@/features/dashboard/LogoutDialog";
-import MediaGetTest from "@/entities/media/MediaUploadTest";
 import AvatarUpload from "@/features/dashboard/AvatarUpload";
 
 const Page = async () => {
@@ -47,6 +45,8 @@ const Page = async () => {
       headers: { Authorization: `Bearer ${session?.user.accessToken}` },
     },
   );
+  console.log(usersPost);
+  
 
   return (
     <main className="w-full min-w-0  min-h-screen ">
@@ -92,7 +92,7 @@ const Page = async () => {
                         <Button type="submit">Logout</Button>
                       </Form> */}
                       <LogoutDialog />
-                      <MediaGetTest />
+                      {/* <MediaGetTest /> */}
                     </div>
                   </div>
                 </div>
@@ -168,13 +168,13 @@ const Page = async () => {
           <p className="text-sm sm:text-base text-muted-foreground">
             Discover whats new on DEVLOG.
             <br />
-            {userInfo.data.username} write a {usersPost.data.length} posts and
+            {userInfo.data.username} write a {usersPost.data.items.length} posts and
             other people see that.
           </p>
 
           <div className="w-full min-w-0">
             <Suspense fallback={<Loading />}>
-              <PostGrid posts={usersPost.data} />
+              <PostGrid posts={usersPost.data.items} />
             </Suspense>
           </div>
         </div>

@@ -37,4 +37,9 @@ sortBy?: PostsControllerGetPostsSortBy;
  * Sorting direction
  */
 sortOrder?: PostsControllerGetPostsSortOrder;
+/**
+ * Number of posts to skip for infinite scrolling
+ * @minimum 0
+ */
+skip?: number;
 };

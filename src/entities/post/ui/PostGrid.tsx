@@ -15,23 +15,12 @@ export const PostGrid = ({ posts }: postGrid) => {
   }
 
   return (
-    <section className="w-full min-h-[80%] bg-transparent flex justify-center items-start">
-      <div
-        className="
-          w-[100%]
-          grid
-          grid-cols-1
-          md:grid-cols-2
-          xl:grid-cols-4
-          gap-6
-          xl:gap-8
-          justify-items-center
-        "
-      >
-        {posts.map((item) => (
-          <PostCard key={item.id} post={item} />
-        ))}
-      </div>
-    </section>
+    <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))] gap-6">
+      {posts.map((post) => (
+        <div key={post.id} className="min-w-0">
+          <PostCard post={post} />
+        </div>
+      ))}
+    </div>
   );
 };

@@ -1,4 +1,4 @@
-import { SectionCards } from "@/components/section-cards";
+import { SectionCards } from "@/entities/admin/ui/section-cards";
 import { DataTable } from "@/widgets/admin/data-table";
 import Pagination from "@/entities/dashboard/ui/PagePagination";
 import { auth } from "@/shared/lib/auth/auth";

@@ -13,7 +13,6 @@ import type {
   UseMutationResult,
 } from "@tanstack/react-query";
 
-import axios from "axios";
 import type { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
 
 import type {
@@ -22,7 +21,7 @@ import type {
   LoginAuthModels,
 } from "../models";
 import { apiClient } from "../../client.service";
-import { LoginResponse } from "@/shared/lib/auth/auth.type";
+import { LoginResponse } from "@/features/auth/types/auth-response.type";
 
 /**
  * Creates a new user account.
@@ -326,17 +325,17 @@ export const useAuthControllerChangePassword = <
   );
 };
 /**
- * Invalidates the current access token.
+ * Revokes the current session and clears the refresh token cookie.
  * @summary User logout
  */
 export const authControllerLogout = (
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<void>> => {
-  return axios.post(`/auth/logout`, undefined, options);
+  return apiClient.post(`/auth/logout`, undefined, options);
 };
 
 export const getAuthControllerLogoutUrl = () => {
-  return axios
+  return apiClient
     .create({
       baseURL: "",
       params: null,
@@ -417,6 +416,94 @@ export const useAuthControllerLogout = <
 > => {
   return useMutation(
     getAuthControllerLogoutMutationOptions(options),
+    queryClient,
+  );
+};
+export const authControllerRefresh = (
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<void>> => {
+  return apiClient.post(`/auth/refresh`, undefined, options);
+};
+
+export const getAuthControllerRefreshUrl = () => {
+  return apiClient
+    .create({
+      baseURL: "",
+      params: null,
+    })
+    .getUri({
+      url: `/auth/refresh`,
+      baseURL: "",
+    });
+};
+
+export const getAuthControllerRefreshMutationKey = () =>
+  ["authControllerRefresh"] as const;
+
+export const getAuthControllerRefreshMutationOptions = <
+  TError = AxiosError<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authControllerRefresh>>,
+    TError,
+    void,
+    TContext
+  >;
+  axios?: AxiosRequestConfig;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authControllerRefresh>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = getAuthControllerRefreshMutationKey();
+  const { mutation: mutationOptions, axios: axiosOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, axios: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authControllerRefresh>>,
+    void
+  > = () => {
+    return authControllerRefresh(axiosOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AuthControllerRefreshMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authControllerRefresh>>
+>;
+
+export type AuthControllerRefreshMutationError = AxiosError<unknown>;
+
+export const useAuthControllerRefresh = <
+  TError = AxiosError<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authControllerRefresh>>,
+      TError,
+      void,
+      TContext
+    >;
+    axios?: AxiosRequestConfig;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authControllerRefresh>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(
+    getAuthControllerRefreshMutationOptions(options),
     queryClient,
   );
 };

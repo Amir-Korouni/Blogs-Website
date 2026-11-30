@@ -6,4 +6,10 @@
  * OpenAPI spec version: 1.0
  */
 
-export interface UpdateCategoryModels { [key: string]: unknown }
+export interface UpdateCategoryModels {
+  /**
+     * Category name
+     * @maxLength 100
+     */
+  name?: string;
+}

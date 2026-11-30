@@ -3,9 +3,11 @@ export type AuthUser = {
   username: string;
   email: string;
   role: "user" | "admin";
+  accessToken: string;
+  refreshCookie?: string;
 };
 
 export type LoginResponse = {
-  accessToken: string;
   user: AuthUser;
+  accessToken: string;
 };

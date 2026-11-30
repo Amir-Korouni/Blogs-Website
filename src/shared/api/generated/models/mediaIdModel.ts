@@ -6,9 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 
-/**
- * Associated media ID
- * @minimum 1
- * @nullable
- */
-export type CreateBlockModelMediaId = { [key: string]: unknown } | null;
+export interface MediaIdModel {
+  /** ID of the uploaded media */
+  mediaId: number;
+}

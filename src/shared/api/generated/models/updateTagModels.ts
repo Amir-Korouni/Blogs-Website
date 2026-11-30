@@ -6,4 +6,10 @@
  * OpenAPI spec version: 1.0
  */
 
-export interface UpdateTagModels { [key: string]: unknown }
+export interface UpdateTagModels {
+  /**
+     * Tag name
+     * @maxLength 100
+     */
+  name?: string;
+}

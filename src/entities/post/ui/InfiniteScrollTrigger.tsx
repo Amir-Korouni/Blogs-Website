@@ -21,6 +21,9 @@ export default function InfiniteScrollTrigger({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
+          // Stop observing until the effect is recreated.
+          observer.unobserve(target);
+
           onIntersect();
         }
       },

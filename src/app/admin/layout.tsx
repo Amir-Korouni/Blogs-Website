@@ -1,9 +1,9 @@
 import { SidebarInset, SidebarProvider } from "@/widgets/admin/sidebar";
 import { CSSProperties } from "react";
-import { SiteHeader } from "@/components/site-header";
-import { AppSidebar } from "@/components/app-sidebar";
+import { SiteHeader } from "@/entities/admin/ui/site-header";
+import { AppSidebar } from "@/widgets/admin/app-sidebar";
 import AuthProtected from "@/shared/lib/auth/auth-Protected";
-import QueryProvider from "@/components/providers/QueryProvider";
+import QueryProvider from "@/shared/lib/providers/QueryProvider";
 import { Toaster } from "@/shared/ui/sonner";
 
 type AdminType = {

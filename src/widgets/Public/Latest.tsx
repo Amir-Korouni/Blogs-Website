@@ -1,16 +1,14 @@
 import PostCard from "@/entities/post/ui/PostCard";
 import { Button } from "@/shared/ui/button";
 import { navLinks } from "@/shared/config/navigation.config";
-import { Posts } from "@/shared/Types/general.type";
+import { PaginatedResponse } from "@/shared/Types/general.type";
 import Link from "next/link";
 
 type LatestSectionProps = {
-  posts: Posts[];
+  posts: PaginatedResponse;
 };
 
 const LatestSection = ({ posts }: LatestSectionProps) => {
-  const latestPosts = posts.slice(0, 6);
-
   return (
     <section className="w-full min-h-screen border-t border-border bg-[var(--latest-section)] px-5 py-20 sm:px-8 lg:px-12">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-12">
@@ -30,7 +28,7 @@ const LatestSection = ({ posts }: LatestSectionProps) => {
           </p>
         </div>
 
-        {latestPosts.length > 0 ? (
+        {posts.items.length > 0 ? (
           <div
             className="
               grid
@@ -43,7 +41,7 @@ const LatestSection = ({ posts }: LatestSectionProps) => {
               lg:gap-6
             "
           >
-            {latestPosts.map((post) => (
+            {posts.items.map((post) => (
               <div
                 key={post.id}
                 className="

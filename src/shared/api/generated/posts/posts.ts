@@ -26,11 +26,12 @@ import type { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
 
 import type {
   CreatePostModels,
+  PostsControllerGetAllPostsForAdminParams,
   PostsControllerGetPostsParams,
   UpdatePostModels,
 } from "../models";
 import { apiClient } from "../../client.service";
-import { Posts } from "@/shared/Types/general.type";
+import { PaginatedResponse, Posts } from "@/shared/Types/general.type";
 
 const withQueryKey = <T extends object, K>(
   query: T,
@@ -158,7 +159,7 @@ export const usePostsControllerCreatePost = <
 export const postsControllerGetPosts = (
   params?: PostsControllerGetPostsParams,
   options?: AxiosRequestConfig,
-): Promise<AxiosResponse<Posts[]>> => {
+): Promise<AxiosResponse<PaginatedResponse>> => {
   return apiClient.get(`/posts`, {
     ...options,
     params: { ...params, ...options?.params },
@@ -337,7 +338,7 @@ export function usePostsControllerGetPosts<
 export const postsControllerGetPost = (
   id: number,
   options?: AxiosRequestConfig,
-): Promise<AxiosResponse<Posts>> => {
+): Promise<AxiosResponse<void>> => {
   return apiClient.get(`/posts/${id}`, options);
 };
 
@@ -708,16 +709,22 @@ export const usePostsControllerDeletePost = <
   );
 };
 /**
- * Retrieves a published post by its ID.
- * @summary Get post by ID
+ * Retrieves all posts, including unpublished posts. Admin access only.
+ * @summary Get all posts for admin
  */
 export const postsControllerGetAllPostsForAdmin = (
+  params?: PostsControllerGetAllPostsForAdminParams,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<Posts[]>> => {
-  return apiClient.get(`/posts/admin/all`, options);
+  return apiClient.get(`/posts/admin/all`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  });
 };
 
-export const getPostsControllerGetAllPostsForAdminUrl = () => {
+export const getPostsControllerGetAllPostsForAdminUrl = (
+  params?: PostsControllerGetAllPostsForAdminParams,
+) => {
   return apiClient
     .create({
       baseURL: "",
@@ -726,35 +733,42 @@ export const getPostsControllerGetAllPostsForAdminUrl = () => {
     .getUri({
       url: `/posts/admin/all`,
       baseURL: "",
+      params,
     });
 };
 
-export const getPostsControllerGetAllPostsForAdminQueryKey = () => {
-  return [`/posts/admin/all`] as const;
+export const getPostsControllerGetAllPostsForAdminQueryKey = (
+  params?: PostsControllerGetAllPostsForAdminParams,
+) => {
+  return [`/posts/admin/all`, ...(params ? [params] : [])] as const;
 };
 
 export const getPostsControllerGetAllPostsForAdminQueryOptions = <
   TData = Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>,
   TError = AxiosError<void>,
->(options?: {
-  query?: Partial<
-    UseQueryOptions<
-      Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>,
-      TError,
-      TData
-    >
-  >;
-  axios?: AxiosRequestConfig;
-}) => {
+>(
+  params?: PostsControllerGetAllPostsForAdminParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>,
+        TError,
+        TData
+      >
+    >;
+    axios?: AxiosRequestConfig;
+  },
+) => {
   const { query: queryOptions, axios: axiosOptions } = options ?? {};
 
   const queryKey =
-    queryOptions?.queryKey ?? getPostsControllerGetAllPostsForAdminQueryKey();
+    queryOptions?.queryKey ??
+    getPostsControllerGetAllPostsForAdminQueryKey(params);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>
   > = ({ signal }) =>
-    postsControllerGetAllPostsForAdmin({ signal, ...axiosOptions });
+    postsControllerGetAllPostsForAdmin(params, { signal, ...axiosOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>,
@@ -772,6 +786,7 @@ export function usePostsControllerGetAllPostsForAdmin<
   TData = Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>,
   TError = AxiosError<void>,
 >(
+  params: undefined | PostsControllerGetAllPostsForAdminParams,
   options: {
     query: Partial<
       UseQueryOptions<
@@ -798,6 +813,7 @@ export function usePostsControllerGetAllPostsForAdmin<
   TData = Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>,
   TError = AxiosError<void>,
 >(
+  params?: PostsControllerGetAllPostsForAdminParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -824,6 +840,7 @@ export function usePostsControllerGetAllPostsForAdmin<
   TData = Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>,
   TError = AxiosError<void>,
 >(
+  params?: PostsControllerGetAllPostsForAdminParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -839,13 +856,14 @@ export function usePostsControllerGetAllPostsForAdmin<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * @summary Get post by ID
+ * @summary Get all posts for admin
  */
 
 export function usePostsControllerGetAllPostsForAdmin<
   TData = Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>,
   TError = AxiosError<void>,
 >(
+  params?: PostsControllerGetAllPostsForAdminParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
@@ -860,8 +878,10 @@ export function usePostsControllerGetAllPostsForAdmin<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
-  const queryOptions =
-    getPostsControllerGetAllPostsForAdminQueryOptions(options);
+  const queryOptions = getPostsControllerGetAllPostsForAdminQueryOptions(
+    params,
+    options,
+  );
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
@@ -879,11 +899,11 @@ export const postsControllerGetPostForAdmin = (
   id: number,
   options?: AxiosRequestConfig,
 ): Promise<AxiosResponse<void>> => {
-  return axios.get(`/posts/admin/${id}`, options);
+  return apiClient.get(`/posts/admin/${id}`, options);
 };
 
 export const getPostsControllerGetPostForAdminUrl = (id: number) => {
-  return axios
+  return apiClient
     .create({
       baseURL: "",
       params: null,

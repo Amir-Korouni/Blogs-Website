@@ -5,5 +5,30 @@
  * API documentation for the blog management system
  * OpenAPI spec version: 1.0
  */
+import type { UpdatePostModelsStatus } from './updatePostModelsStatus';
 
-export interface UpdatePostModels { [key: string]: unknown }
+export interface UpdatePostModels {
+  /**
+     * Post title
+     * @maxLength 200
+     */
+  title?: string;
+  /** Post content */
+  content?: string;
+  /** Short summary of the post */
+  excerpt?: string;
+  /** Post publication status */
+  status?: UpdatePostModelsStatus;
+  /**
+     * ID of the post category
+     * @minimum 1
+     */
+  categoryId?: number;
+  /** List of tag IDs associated with the post */
+  tagIds?: number[];
+  /**
+     * ID of the cover media
+     * @minimum 1
+     */
+  coverMediaId?: number;
+}

@@ -54,3 +54,9 @@ export type analytics = {
 export type useQueryAuth = {
   accessToken: string;
 };
+
+export type PaginatedResponse = {
+  items: Posts[];
+  hasMore: boolean;
+  nextSkip: number;
+};

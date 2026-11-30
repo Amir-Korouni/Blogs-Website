@@ -1,16 +1,24 @@
 "use client";
 
 import { useCallback } from "react";
-import InfiniteScrollTrigger from "@/entities/post/ui/InfiniteScrollTrigger";
 import { useSearchParams } from "next/navigation";
-import PostCard from "../../../entities/post/ui/PostCard";
-import { useInfinitePosts } from "@/shared/hooks/useInfinite";
+
+import InfiniteScrollTrigger from "@/entities/post/ui/InfiniteScrollTrigger";
+import PostCard from "@/entities/post/ui/PostCard";
+import { useInfinitePosts } from "../Hooks/use-infinite-posts";
 
 export default function InfinitePosts() {
   const searchParams = useSearchParams();
 
-  const query = searchParams.get("query") ?? undefined;
-  const category = searchParams.get("category") ?? undefined;
+  const search = searchParams.get("query") ?? undefined;
+  const categoryValue = searchParams.get("category");
+
+  const parsedCategoryId = Number(categoryValue);
+
+  const categoryId =
+    categoryValue && Number.isInteger(parsedCategoryId) && parsedCategoryId > 0
+      ? parsedCategoryId
+      : undefined;
 
   const {
     data,
@@ -20,7 +28,12 @@ export default function InfinitePosts() {
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
-  } = useInfinitePosts(query, category);
+  } = useInfinitePosts({
+    search,
+    categoryId,
+  });
+
+  const posts = data?.pages.flatMap((page) => page.data.items) ?? [];
 
   const loadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -33,28 +46,22 @@ export default function InfinitePosts() {
   }
 
   if (isError) {
-    return <p>Failed to load posts: {error.message}</p>;
+    return <p>Something went wrong: {error.message}</p>;
   }
 
-  const posts =
-    data?.pages.flatMap((page) => {
-      if (!page.data) return [];
-
-      return page.data;
-    }) ?? [];
-
-  console.log("Posts:", posts);
   return (
     <section className="w-full h-auto flex flex-col justify-center items-center">
       <div
-        className="w-[80%]
+        className="
+          w-[80%]
           grid
           grid-cols-1
           md:grid-cols-2
           xl:grid-cols-4
           gap-6
           xl:gap-8
-          justify-items-center"
+          justify-items-center
+        "
       >
         {posts.map((post) => (
           <PostCard key={post.id} post={post} />

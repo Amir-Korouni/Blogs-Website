@@ -1,7 +1,7 @@
 import { ChartPieLabelList } from "@/features/admin/analytics/ContentDistribution";
 import { ChartBarHorizontal } from "@/features/admin/analytics/CategoryChart";
 import { OverviewCardAnalytics } from "@/features/admin/analytics/OverviewCards";
-import { ChartAreaInteractive } from "@/components/chart-area-interactive";
+import { ChartAreaInteractive } from "@/entities/admin/ui/chart-area-interactive";
 import { TopPostsTable } from "@/features/admin/analytics/TopPostsTable";
 import RecentActivity from "@/features/admin/analytics/RecentActivity";
 import { auth } from "@/shared/lib/auth/auth";

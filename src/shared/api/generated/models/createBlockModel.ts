@@ -5,7 +5,6 @@
  * API documentation for the blog management system
  * OpenAPI spec version: 1.0
  */
-import type { CreateBlockModelMediaId } from './createBlockModelMediaId';
 import type { CreateBlockModelType } from './createBlockModelType';
 
 export interface CreateBlockModel {
@@ -23,5 +22,5 @@ export interface CreateBlockModel {
      * @minimum 1
      * @nullable
      */
-  mediaId?: CreateBlockModelMediaId;
+  mediaId?: number | null;
 }

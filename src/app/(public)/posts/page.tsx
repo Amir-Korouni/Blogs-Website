@@ -28,20 +28,6 @@ const Page = async () => {
         </section>
         <section className="w-full h-auto flex flex-col justify-center items-center bg-background">
           <h2 className="text-[clamp(1.8rem,4vw,3rem)]">Posts</h2>
-          {/* <section
-            className="w-[100%]
-            grid
-            grid-cols-1
-            md:grid-cols-2
-            xl:grid-cols-4
-            gap-6
-            xl:gap-8
-            justify-items-center"
-          >
-            {posts.data.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))} */}
-          {/* </section> */}
           <InfinitePosts />
         </section>
       </main>

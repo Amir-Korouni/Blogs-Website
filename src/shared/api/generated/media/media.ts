@@ -23,7 +23,7 @@ import type {
 
 import type { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
 
-import type { MediaControllerUploadBody } from "../models";
+import type { MediaControllerUploadBody, MediaIdModel } from "../models";
 import { apiClient } from "../../client.service";
 
 const withQueryKey = <T extends object, K>(
@@ -148,43 +148,41 @@ export const useMediaControllerUpload = <
   );
 };
 /**
- * @summary Download a media file
+ * Redirects to a temporary signed URL if the media is publicly accessible.
+ * @summary Get public access to a media file
  */
-export const mediaControllerGetFile = (
+export const mediaControllerGetAccess = (
   id: number,
   options?: AxiosRequestConfig,
-): Promise<AxiosResponse<Blob>> => {
-  return apiClient.get(`/media/${id}`, {
-    responseType: "blob",
-    ...options,
-  });
+): Promise<AxiosResponse<unknown>> => {
+  return apiClient.get(`/media/${id}/access`, options);
 };
 
-export const getMediaControllerGetFileUrl = (id: number) => {
+export const getMediaControllerGetAccessUrl = (id: number) => {
   return apiClient
     .create({
       baseURL: "",
       params: null,
     })
     .getUri({
-      url: `/media/${id}`,
+      url: `/media/${id}/access`,
       baseURL: "",
     });
 };
 
-export const getMediaControllerGetFileQueryKey = (id: number) => {
-  return [`/media/${id}`] as const;
+export const getMediaControllerGetAccessQueryKey = (id: number) => {
+  return [`/media/${id}/access`] as const;
 };
 
-export const getMediaControllerGetFileQueryOptions = <
-  TData = Awaited<ReturnType<typeof mediaControllerGetFile>>,
+export const getMediaControllerGetAccessQueryOptions = <
+  TData = Awaited<ReturnType<typeof mediaControllerGetAccess>>,
   TError = AxiosError<void>,
 >(
   id: number,
   options?: {
     query?: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof mediaControllerGetFile>>,
+        Awaited<ReturnType<typeof mediaControllerGetAccess>>,
         TError,
         TData
       >
@@ -195,11 +193,11 @@ export const getMediaControllerGetFileQueryOptions = <
   const { query: queryOptions, axios: axiosOptions } = options ?? {};
 
   const queryKey =
-    queryOptions?.queryKey ?? getMediaControllerGetFileQueryKey(id);
+    queryOptions?.queryKey ?? getMediaControllerGetAccessQueryKey(id);
 
   const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof mediaControllerGetFile>>
-  > = ({ signal }) => mediaControllerGetFile(id, { signal, ...axiosOptions });
+    Awaited<ReturnType<typeof mediaControllerGetAccess>>
+  > = ({ signal }) => mediaControllerGetAccess(id, { signal, ...axiosOptions });
 
   return {
     queryKey,
@@ -207,35 +205,35 @@ export const getMediaControllerGetFileQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<
-    Awaited<ReturnType<typeof mediaControllerGetFile>>,
+    Awaited<ReturnType<typeof mediaControllerGetAccess>>,
     TError,
     TData
   > & { queryKey: DataTag<QueryKey, TData, TError> };
 };
 
-export type MediaControllerGetFileQueryResult = NonNullable<
-  Awaited<ReturnType<typeof mediaControllerGetFile>>
+export type MediaControllerGetAccessQueryResult = NonNullable<
+  Awaited<ReturnType<typeof mediaControllerGetAccess>>
 >;
-export type MediaControllerGetFileQueryError = AxiosError<void>;
+export type MediaControllerGetAccessQueryError = AxiosError<void>;
 
-export function useMediaControllerGetFile<
-  TData = Awaited<ReturnType<typeof mediaControllerGetFile>>,
+export function useMediaControllerGetAccess<
+  TData = Awaited<ReturnType<typeof mediaControllerGetAccess>>,
   TError = AxiosError<void>,
 >(
   id: number,
   options: {
     query: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof mediaControllerGetFile>>,
+        Awaited<ReturnType<typeof mediaControllerGetAccess>>,
         TError,
         TData
       >
     > &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof mediaControllerGetFile>>,
+          Awaited<ReturnType<typeof mediaControllerGetAccess>>,
           TError,
-          Awaited<ReturnType<typeof mediaControllerGetFile>>
+          Awaited<ReturnType<typeof mediaControllerGetAccess>>
         >,
         "initialData"
       >;
@@ -245,24 +243,24 @@ export function useMediaControllerGetFile<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
-export function useMediaControllerGetFile<
-  TData = Awaited<ReturnType<typeof mediaControllerGetFile>>,
+export function useMediaControllerGetAccess<
+  TData = Awaited<ReturnType<typeof mediaControllerGetAccess>>,
   TError = AxiosError<void>,
 >(
   id: number,
   options?: {
     query?: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof mediaControllerGetFile>>,
+        Awaited<ReturnType<typeof mediaControllerGetAccess>>,
         TError,
         TData
       >
     > &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof mediaControllerGetFile>>,
+          Awaited<ReturnType<typeof mediaControllerGetAccess>>,
           TError,
-          Awaited<ReturnType<typeof mediaControllerGetFile>>
+          Awaited<ReturnType<typeof mediaControllerGetAccess>>
         >,
         "initialData"
       >;
@@ -272,15 +270,15 @@ export function useMediaControllerGetFile<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
-export function useMediaControllerGetFile<
-  TData = Awaited<ReturnType<typeof mediaControllerGetFile>>,
+export function useMediaControllerGetAccess<
+  TData = Awaited<ReturnType<typeof mediaControllerGetAccess>>,
   TError = AxiosError<void>,
 >(
   id: number,
   options?: {
     query?: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof mediaControllerGetFile>>,
+        Awaited<ReturnType<typeof mediaControllerGetAccess>>,
         TError,
         TData
       >
@@ -292,18 +290,18 @@ export function useMediaControllerGetFile<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * @summary Download a media file
+ * @summary Get public access to a media file
  */
 
-export function useMediaControllerGetFile<
-  TData = Awaited<ReturnType<typeof mediaControllerGetFile>>,
+export function useMediaControllerGetAccess<
+  TData = Awaited<ReturnType<typeof mediaControllerGetAccess>>,
   TError = AxiosError<void>,
 >(
   id: number,
   options?: {
     query?: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof mediaControllerGetFile>>,
+        Awaited<ReturnType<typeof mediaControllerGetAccess>>,
         TError,
         TData
       >
@@ -314,7 +312,7 @@ export function useMediaControllerGetFile<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
-  const queryOptions = getMediaControllerGetFileQueryOptions(id, options);
+  const queryOptions = getMediaControllerGetAccessQueryOptions(id, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
@@ -324,6 +322,312 @@ export function useMediaControllerGetFile<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+/**
+ * @summary Update user avatar
+ */
+export const mediaControllerUpdateAvatar = (
+  mediaIdModel: MediaIdModel,
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<void>> => {
+  return apiClient.patch(`/media/avatar`, mediaIdModel, options);
+};
+
+export const getMediaControllerUpdateAvatarUrl = () => {
+  return apiClient
+    .create({
+      baseURL: "",
+      params: null,
+    })
+    .getUri({
+      url: `/media/avatar`,
+      baseURL: "",
+    });
+};
+
+export const getMediaControllerUpdateAvatarMutationKey = () =>
+  ["mediaControllerUpdateAvatar"] as const;
+
+export const getMediaControllerUpdateAvatarMutationOptions = <
+  TError = AxiosError<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof mediaControllerUpdateAvatar>>,
+    TError,
+    MediaControllerUpdateAvatarMutationVariables,
+    TContext
+  >;
+  axios?: AxiosRequestConfig;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof mediaControllerUpdateAvatar>>,
+  TError,
+  MediaControllerUpdateAvatarMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMediaControllerUpdateAvatarMutationKey();
+  const { mutation: mutationOptions, axios: axiosOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, axios: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof mediaControllerUpdateAvatar>>,
+    MediaControllerUpdateAvatarMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return mediaControllerUpdateAvatar(data, axiosOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MediaControllerUpdateAvatarMutationResult = NonNullable<
+  Awaited<ReturnType<typeof mediaControllerUpdateAvatar>>
+>;
+export type MediaControllerUpdateAvatarMutationBody = MediaIdModel;
+export type MediaControllerUpdateAvatarMutationError = AxiosError<void>;
+export type MediaControllerUpdateAvatarMutationVariables = {
+  data: MediaIdModel;
+};
+
+/**
+ * @summary Update user avatar
+ */
+export const useMediaControllerUpdateAvatar = <
+  TError = AxiosError<void>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof mediaControllerUpdateAvatar>>,
+      TError,
+      MediaControllerUpdateAvatarMutationVariables,
+      TContext
+    >;
+    axios?: AxiosRequestConfig;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof mediaControllerUpdateAvatar>>,
+  TError,
+  MediaControllerUpdateAvatarMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getMediaControllerUpdateAvatarMutationOptions(options),
+    queryClient,
+  );
+};
+/**
+ * Attaches an uploaded image to the specified post as its cover.
+ * @summary Attach media to a post cover (Admin only)
+ */
+export const mediaControllerAttachToPost = (
+  postId: number,
+  mediaIdModel: MediaIdModel,
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<void>> => {
+  return apiClient.post(`/media/posts/${postId}`, mediaIdModel, options);
+};
+
+export const getMediaControllerAttachToPostUrl = (postId: number) => {
+  return apiClient
+    .create({
+      baseURL: "",
+      params: null,
+    })
+    .getUri({
+      url: `/media/posts/${postId}`,
+      baseURL: "",
+    });
+};
+
+export const getMediaControllerAttachToPostMutationKey = () =>
+  ["mediaControllerAttachToPost"] as const;
+
+export const getMediaControllerAttachToPostMutationOptions = <
+  TError = AxiosError<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof mediaControllerAttachToPost>>,
+    TError,
+    MediaControllerAttachToPostMutationVariables,
+    TContext
+  >;
+  axios?: AxiosRequestConfig;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof mediaControllerAttachToPost>>,
+  TError,
+  MediaControllerAttachToPostMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMediaControllerAttachToPostMutationKey();
+  const { mutation: mutationOptions, axios: axiosOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, axios: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof mediaControllerAttachToPost>>,
+    MediaControllerAttachToPostMutationVariables
+  > = (props) => {
+    const { postId, data } = props ?? {};
+
+    return mediaControllerAttachToPost(postId, data, axiosOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MediaControllerAttachToPostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof mediaControllerAttachToPost>>
+>;
+export type MediaControllerAttachToPostMutationBody = MediaIdModel;
+export type MediaControllerAttachToPostMutationError = AxiosError<void>;
+export type MediaControllerAttachToPostMutationVariables = {
+  postId: number;
+  data: MediaIdModel;
+};
+
+/**
+ * @summary Attach media to a post cover (Admin only)
+ */
+export const useMediaControllerAttachToPost = <
+  TError = AxiosError<void>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof mediaControllerAttachToPost>>,
+      TError,
+      MediaControllerAttachToPostMutationVariables,
+      TContext
+    >;
+    axios?: AxiosRequestConfig;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof mediaControllerAttachToPost>>,
+  TError,
+  MediaControllerAttachToPostMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getMediaControllerAttachToPostMutationOptions(options),
+    queryClient,
+  );
+};
+/**
+ * Attaches an uploaded image to the specified block.
+ * @summary Attach media to a block (Admin only)
+ */
+export const mediaControllerAttachToBlock = (
+  blockId: number,
+  mediaIdModel: MediaIdModel,
+  options?: AxiosRequestConfig,
+): Promise<AxiosResponse<void>> => {
+  return apiClient.post(`/media/blocks/${blockId}`, mediaIdModel, options);
+};
+
+export const getMediaControllerAttachToBlockUrl = (blockId: number) => {
+  return apiClient
+    .create({
+      baseURL: "",
+      params: null,
+    })
+    .getUri({
+      url: `/media/blocks/${blockId}`,
+      baseURL: "",
+    });
+};
+
+export const getMediaControllerAttachToBlockMutationKey = () =>
+  ["mediaControllerAttachToBlock"] as const;
+
+export const getMediaControllerAttachToBlockMutationOptions = <
+  TError = AxiosError<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof mediaControllerAttachToBlock>>,
+    TError,
+    MediaControllerAttachToBlockMutationVariables,
+    TContext
+  >;
+  axios?: AxiosRequestConfig;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof mediaControllerAttachToBlock>>,
+  TError,
+  MediaControllerAttachToBlockMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMediaControllerAttachToBlockMutationKey();
+  const { mutation: mutationOptions, axios: axiosOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, axios: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof mediaControllerAttachToBlock>>,
+    MediaControllerAttachToBlockMutationVariables
+  > = (props) => {
+    const { blockId, data } = props ?? {};
+
+    return mediaControllerAttachToBlock(blockId, data, axiosOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MediaControllerAttachToBlockMutationResult = NonNullable<
+  Awaited<ReturnType<typeof mediaControllerAttachToBlock>>
+>;
+export type MediaControllerAttachToBlockMutationBody = MediaIdModel;
+export type MediaControllerAttachToBlockMutationError = AxiosError<void>;
+export type MediaControllerAttachToBlockMutationVariables = {
+  blockId: number;
+  data: MediaIdModel;
+};
+
+/**
+ * @summary Attach media to a block (Admin only)
+ */
+export const useMediaControllerAttachToBlock = <
+  TError = AxiosError<void>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof mediaControllerAttachToBlock>>,
+      TError,
+      MediaControllerAttachToBlockMutationVariables,
+      TContext
+    >;
+    axios?: AxiosRequestConfig;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof mediaControllerAttachToBlock>>,
+  TError,
+  MediaControllerAttachToBlockMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getMediaControllerAttachToBlockMutationOptions(options),
+    queryClient,
+  );
+};
 /**
  * @summary Delete a media file (Admin only)
  */
