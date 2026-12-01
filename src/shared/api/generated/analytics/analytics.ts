@@ -21,16 +21,16 @@ import type {
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import axios from "axios";
-import type { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
-
 import type {
   ViewControllerGetDailyViewsParams,
   ViewControllerGetPopularPostsParams,
   ViewControllerGetPostStatsParams,
 } from "../models";
-import { apiClient } from "../../client.service";
+
+import { customInstance } from "../../custom-instance";
 import { analytics } from "@/shared/Types/general.type";
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
   query: T,
@@ -55,28 +55,20 @@ const withQueryKey = <T extends object, K>(
  */
 export const viewControllerRegisterView = (
   postId: number,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return axios.post(`/analytics/posts/${postId}/views`, undefined, options);
-};
-
-export const getViewControllerRegisterViewUrl = (postId: number) => {
-  return axios
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/analytics/posts/${postId}/views`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    { url: `/analytics/posts/${postId}/views`, method: "POST", signal },
+    { ...options },
+  );
 };
 
 export const getViewControllerRegisterViewMutationKey = () =>
   ["viewControllerRegisterView"] as const;
 
 export const getViewControllerRegisterViewMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -85,7 +77,7 @@ export const getViewControllerRegisterViewMutationOptions = <
     ViewControllerRegisterViewMutationVariables,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof viewControllerRegisterView>>,
   TError,
@@ -93,13 +85,13 @@ export const getViewControllerRegisterViewMutationOptions = <
   TContext
 > => {
   const mutationKey = getViewControllerRegisterViewMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof viewControllerRegisterView>>,
@@ -107,7 +99,7 @@ export const getViewControllerRegisterViewMutationOptions = <
   > = (props) => {
     const { postId } = props ?? {};
 
-    return viewControllerRegisterView(postId, axiosOptions);
+    return viewControllerRegisterView(postId, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -117,14 +109,14 @@ export type ViewControllerRegisterViewMutationResult = NonNullable<
   Awaited<ReturnType<typeof viewControllerRegisterView>>
 >;
 
-export type ViewControllerRegisterViewMutationError = AxiosError<void>;
+export type ViewControllerRegisterViewMutationError = void;
 export type ViewControllerRegisterViewMutationVariables = { postId: number };
 
 /**
  * @summary Register a post view
  */
 export const useViewControllerRegisterView = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(
   options?: {
@@ -134,7 +126,7 @@ export const useViewControllerRegisterView = <
       ViewControllerRegisterViewMutationVariables,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -152,21 +144,13 @@ export const useViewControllerRegisterView = <
  * @summary Get analytics overview (Admin only)
  */
 export const viewControllerGetOverview = (
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<analytics>> => {
-  return apiClient.get(`/analytics/overview`, options);
-};
-
-export const getViewControllerGetOverviewUrl = () => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/analytics/overview`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<analytics>(
+    { url: `/analytics/overview`, method: "GET", signal },
+    { ...options },
+  );
 };
 
 export const getViewControllerGetOverviewQueryKey = () => {
@@ -175,7 +159,7 @@ export const getViewControllerGetOverviewQueryKey = () => {
 
 export const getViewControllerGetOverviewQueryOptions = <
   TData = Awaited<ReturnType<typeof viewControllerGetOverview>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(options?: {
   query?: Partial<
     UseQueryOptions<
@@ -184,16 +168,16 @@ export const getViewControllerGetOverviewQueryOptions = <
       TData
     >
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
     queryOptions?.queryKey ?? getViewControllerGetOverviewQueryKey();
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof viewControllerGetOverview>>
-  > = ({ signal }) => viewControllerGetOverview({ signal, ...axiosOptions });
+  > = ({ signal }) => viewControllerGetOverview(requestOptions, signal);
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof viewControllerGetOverview>>,
@@ -205,11 +189,11 @@ export const getViewControllerGetOverviewQueryOptions = <
 export type ViewControllerGetOverviewQueryResult = NonNullable<
   Awaited<ReturnType<typeof viewControllerGetOverview>>
 >;
-export type ViewControllerGetOverviewQueryError = AxiosError<void>;
+export type ViewControllerGetOverviewQueryError = void;
 
 export function useViewControllerGetOverview<
   TData = Awaited<ReturnType<typeof viewControllerGetOverview>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   options: {
     query: Partial<
@@ -227,7 +211,7 @@ export function useViewControllerGetOverview<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -235,7 +219,7 @@ export function useViewControllerGetOverview<
 };
 export function useViewControllerGetOverview<
   TData = Awaited<ReturnType<typeof viewControllerGetOverview>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   options?: {
     query?: Partial<
@@ -253,7 +237,7 @@ export function useViewControllerGetOverview<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -261,7 +245,7 @@ export function useViewControllerGetOverview<
 };
 export function useViewControllerGetOverview<
   TData = Awaited<ReturnType<typeof viewControllerGetOverview>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   options?: {
     query?: Partial<
@@ -271,7 +255,7 @@ export function useViewControllerGetOverview<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -283,7 +267,7 @@ export function useViewControllerGetOverview<
 
 export function useViewControllerGetOverview<
   TData = Awaited<ReturnType<typeof viewControllerGetOverview>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   options?: {
     query?: Partial<
@@ -293,7 +277,7 @@ export function useViewControllerGetOverview<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -314,27 +298,13 @@ export function useViewControllerGetOverview<
  */
 export const viewControllerGetPopularPosts = (
   params?: ViewControllerGetPopularPostsParams,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<analytics[]>> => {
-  return apiClient.get(`/analytics/posts/popular`, {
-    ...options,
-    params: { ...params, ...options?.params },
-  });
-};
-
-export const getViewControllerGetPopularPostsUrl = (
-  params?: ViewControllerGetPopularPostsParams,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/analytics/posts/popular`,
-      baseURL: "",
-      params,
-    });
+  return customInstance<analytics[]>(
+    { url: `/analytics/posts/popular`, method: "GET", params, signal },
+    { ...options },
+  );
 };
 
 export const getViewControllerGetPopularPostsQueryKey = (
@@ -345,7 +315,7 @@ export const getViewControllerGetPopularPostsQueryKey = (
 
 export const getViewControllerGetPopularPostsQueryOptions = <
   TData = Awaited<ReturnType<typeof viewControllerGetPopularPosts>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params?: ViewControllerGetPopularPostsParams,
   options?: {
@@ -356,10 +326,10 @@ export const getViewControllerGetPopularPostsQueryOptions = <
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
 ) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
     queryOptions?.queryKey ?? getViewControllerGetPopularPostsQueryKey(params);
@@ -367,7 +337,7 @@ export const getViewControllerGetPopularPostsQueryOptions = <
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof viewControllerGetPopularPosts>>
   > = ({ signal }) =>
-    viewControllerGetPopularPosts(params, { signal, ...axiosOptions });
+    viewControllerGetPopularPosts(params, requestOptions, signal);
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof viewControllerGetPopularPosts>>,
@@ -379,11 +349,11 @@ export const getViewControllerGetPopularPostsQueryOptions = <
 export type ViewControllerGetPopularPostsQueryResult = NonNullable<
   Awaited<ReturnType<typeof viewControllerGetPopularPosts>>
 >;
-export type ViewControllerGetPopularPostsQueryError = AxiosError<void>;
+export type ViewControllerGetPopularPostsQueryError = void;
 
 export function useViewControllerGetPopularPosts<
   TData = Awaited<ReturnType<typeof viewControllerGetPopularPosts>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params: undefined | ViewControllerGetPopularPostsParams,
   options: {
@@ -402,7 +372,7 @@ export function useViewControllerGetPopularPosts<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -410,7 +380,7 @@ export function useViewControllerGetPopularPosts<
 };
 export function useViewControllerGetPopularPosts<
   TData = Awaited<ReturnType<typeof viewControllerGetPopularPosts>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params?: ViewControllerGetPopularPostsParams,
   options?: {
@@ -429,7 +399,7 @@ export function useViewControllerGetPopularPosts<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -437,7 +407,7 @@ export function useViewControllerGetPopularPosts<
 };
 export function useViewControllerGetPopularPosts<
   TData = Awaited<ReturnType<typeof viewControllerGetPopularPosts>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params?: ViewControllerGetPopularPostsParams,
   options?: {
@@ -448,7 +418,7 @@ export function useViewControllerGetPopularPosts<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -460,7 +430,7 @@ export function useViewControllerGetPopularPosts<
 
 export function useViewControllerGetPopularPosts<
   TData = Awaited<ReturnType<typeof viewControllerGetPopularPosts>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params?: ViewControllerGetPopularPostsParams,
   options?: {
@@ -471,7 +441,7 @@ export function useViewControllerGetPopularPosts<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -496,28 +466,13 @@ export function useViewControllerGetPopularPosts<
 export const viewControllerGetPostStats = (
   postId: number,
   params?: ViewControllerGetPostStatsParams,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return axios.get(`/analytics/posts/${postId}`, {
-    ...options,
-    params: { ...params, ...options?.params },
-  });
-};
-
-export const getViewControllerGetPostStatsUrl = (
-  postId: number,
-  params?: ViewControllerGetPostStatsParams,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-  return axios
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/analytics/posts/${postId}`,
-      baseURL: "",
-      params,
-    });
+  return customInstance<void>(
+    { url: `/analytics/posts/${postId}`, method: "GET", params, signal },
+    { ...options },
+  );
 };
 
 export const getViewControllerGetPostStatsQueryKey = (
@@ -529,7 +484,7 @@ export const getViewControllerGetPostStatsQueryKey = (
 
 export const getViewControllerGetPostStatsQueryOptions = <
   TData = Awaited<ReturnType<typeof viewControllerGetPostStats>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   postId: number,
   params?: ViewControllerGetPostStatsParams,
@@ -541,10 +496,10 @@ export const getViewControllerGetPostStatsQueryOptions = <
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
 ) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
     queryOptions?.queryKey ??
@@ -553,7 +508,7 @@ export const getViewControllerGetPostStatsQueryOptions = <
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof viewControllerGetPostStats>>
   > = ({ signal }) =>
-    viewControllerGetPostStats(postId, params, { signal, ...axiosOptions });
+    viewControllerGetPostStats(postId, params, requestOptions, signal);
 
   return {
     queryKey,
@@ -570,11 +525,11 @@ export const getViewControllerGetPostStatsQueryOptions = <
 export type ViewControllerGetPostStatsQueryResult = NonNullable<
   Awaited<ReturnType<typeof viewControllerGetPostStats>>
 >;
-export type ViewControllerGetPostStatsQueryError = AxiosError<void>;
+export type ViewControllerGetPostStatsQueryError = void;
 
 export function useViewControllerGetPostStats<
   TData = Awaited<ReturnType<typeof viewControllerGetPostStats>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   postId: number,
   params: undefined | ViewControllerGetPostStatsParams,
@@ -594,7 +549,7 @@ export function useViewControllerGetPostStats<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -602,7 +557,7 @@ export function useViewControllerGetPostStats<
 };
 export function useViewControllerGetPostStats<
   TData = Awaited<ReturnType<typeof viewControllerGetPostStats>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   postId: number,
   params?: ViewControllerGetPostStatsParams,
@@ -622,7 +577,7 @@ export function useViewControllerGetPostStats<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -630,7 +585,7 @@ export function useViewControllerGetPostStats<
 };
 export function useViewControllerGetPostStats<
   TData = Awaited<ReturnType<typeof viewControllerGetPostStats>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   postId: number,
   params?: ViewControllerGetPostStatsParams,
@@ -642,7 +597,7 @@ export function useViewControllerGetPostStats<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -654,7 +609,7 @@ export function useViewControllerGetPostStats<
 
 export function useViewControllerGetPostStats<
   TData = Awaited<ReturnType<typeof viewControllerGetPostStats>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   postId: number,
   params?: ViewControllerGetPostStatsParams,
@@ -666,7 +621,7 @@ export function useViewControllerGetPostStats<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -691,27 +646,13 @@ export function useViewControllerGetPostStats<
  */
 export const viewControllerGetDailyViews = (
   params?: ViewControllerGetDailyViewsParams,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.get(`/analytics/views/daily`, {
-    ...options,
-    params: { ...params, ...options?.params },
-  });
-};
-
-export const getViewControllerGetDailyViewsUrl = (
-  params?: ViewControllerGetDailyViewsParams,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/analytics/views/daily`,
-      baseURL: "",
-      params,
-    });
+  return customInstance<void>(
+    { url: `/analytics/views/daily`, method: "GET", params, signal },
+    { ...options },
+  );
 };
 
 export const getViewControllerGetDailyViewsQueryKey = (
@@ -722,7 +663,7 @@ export const getViewControllerGetDailyViewsQueryKey = (
 
 export const getViewControllerGetDailyViewsQueryOptions = <
   TData = Awaited<ReturnType<typeof viewControllerGetDailyViews>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params?: ViewControllerGetDailyViewsParams,
   options?: {
@@ -733,10 +674,10 @@ export const getViewControllerGetDailyViewsQueryOptions = <
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
 ) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
     queryOptions?.queryKey ?? getViewControllerGetDailyViewsQueryKey(params);
@@ -744,7 +685,7 @@ export const getViewControllerGetDailyViewsQueryOptions = <
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof viewControllerGetDailyViews>>
   > = ({ signal }) =>
-    viewControllerGetDailyViews(params, { signal, ...axiosOptions });
+    viewControllerGetDailyViews(params, requestOptions, signal);
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof viewControllerGetDailyViews>>,
@@ -756,11 +697,11 @@ export const getViewControllerGetDailyViewsQueryOptions = <
 export type ViewControllerGetDailyViewsQueryResult = NonNullable<
   Awaited<ReturnType<typeof viewControllerGetDailyViews>>
 >;
-export type ViewControllerGetDailyViewsQueryError = AxiosError<void>;
+export type ViewControllerGetDailyViewsQueryError = void;
 
 export function useViewControllerGetDailyViews<
   TData = Awaited<ReturnType<typeof viewControllerGetDailyViews>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params: undefined | ViewControllerGetDailyViewsParams,
   options: {
@@ -779,7 +720,7 @@ export function useViewControllerGetDailyViews<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -787,7 +728,7 @@ export function useViewControllerGetDailyViews<
 };
 export function useViewControllerGetDailyViews<
   TData = Awaited<ReturnType<typeof viewControllerGetDailyViews>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params?: ViewControllerGetDailyViewsParams,
   options?: {
@@ -806,7 +747,7 @@ export function useViewControllerGetDailyViews<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -814,7 +755,7 @@ export function useViewControllerGetDailyViews<
 };
 export function useViewControllerGetDailyViews<
   TData = Awaited<ReturnType<typeof viewControllerGetDailyViews>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params?: ViewControllerGetDailyViewsParams,
   options?: {
@@ -825,7 +766,7 @@ export function useViewControllerGetDailyViews<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -837,7 +778,7 @@ export function useViewControllerGetDailyViews<
 
 export function useViewControllerGetDailyViews<
   TData = Awaited<ReturnType<typeof viewControllerGetDailyViews>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params?: ViewControllerGetDailyViewsParams,
   options?: {
@@ -848,7 +789,7 @@ export function useViewControllerGetDailyViews<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {

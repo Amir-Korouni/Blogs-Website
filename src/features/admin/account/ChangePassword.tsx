@@ -48,7 +48,7 @@ export function ChangePass() {
   const queryClient = useQueryClient();
 
   const { mutate: updatePass, isPending } = useAuthControllerChangePassword({
-    axios: {
+    request: {
       headers: {
         Authorization: `Bearer ${session?.user.accessToken}`,
       },

@@ -11,7 +11,7 @@ const Page = async () => {
   let posts;
   try {
     const result = await categoriesControllerGetCategories();
-    posts = result.data;
+    posts = result;
   } catch (error) {
     return (
       <section className="flex flex-1 items-center justify-center p-6">

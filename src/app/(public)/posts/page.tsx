@@ -1,7 +1,6 @@
 import Search from "@/features/public/Search";
 import { Metadata } from "next";
 import InfinitePosts from "@/features/infinite-posts/ui/InfinitePosts";
-import { postsControllerGetPosts } from "@/shared/api/generated";
 
 export const metadata: Metadata = {
   title: "Posts",
@@ -9,9 +8,6 @@ export const metadata: Metadata = {
 };
 
 const Page = async () => {
-  const posts = await postsControllerGetPosts();
-  console.log(posts.data);
-
   return (
     <>
       <main>

@@ -5,7 +5,10 @@
  * API documentation for the blog management system
  * OpenAPI spec version: 1.0
  */
-import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -18,26 +21,28 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult,
-} from "@tanstack/react-query";
-
-import axios from "axios";
-import type { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
+  UseQueryResult
+} from '@tanstack/react-query';
 
 import type {
   CreateBlockModel,
   PostBlocksControllerFindNextBlocksParams,
-} from "../models";
+  UpdateBlockModel
+} from '../models';
 
-const withQueryKey = <T extends object, K>(
-  query: T,
-  queryKey: K,
-): T & { queryKey: K } => {
+import { customInstance } from '../../custom-instance';
+
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
+
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
   for (const key of Object.keys(query)) {
     // The explicit queryKey always wins, matching the previous
     // `{ ...query, queryKey }` spread where it was set last.
-    if (key === "queryKey") continue;
+    if (key === 'queryKey') continue;
     Object.defineProperty(result, key, {
       enumerable: true,
       configurable: true,
@@ -51,677 +56,392 @@ const withQueryKey = <T extends object, K>(
  * @summary Update a block (Admin only)
  */
 export const blockControllerUpdate = (
-  id: number,
-  createBlockModel: CreateBlockModel,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return axios.patch(`/blocks/${id}`, createBlockModel, options);
-};
+    id: number,
+    updateBlockModel: UpdateBlockModel,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
 
-export const getBlockControllerUpdateUrl = (id: number) => {
-  return axios
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/blocks/${id}`,
-      baseURL: "",
-    });
-};
 
-export const getBlockControllerUpdateMutationKey = () =>
-  ["blockControllerUpdate"] as const;
+      return customInstance<void>(
+      {url: `/blocks/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateBlockModel, signal
+    },
+      { ...options});
+    }
 
-export const getBlockControllerUpdateMutationOptions = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof blockControllerUpdate>>,
-    TError,
-    BlockControllerUpdateMutationVariables,
-    TContext
-  >;
-  axios?: AxiosRequestConfig;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof blockControllerUpdate>>,
-  TError,
-  BlockControllerUpdateMutationVariables,
-  TContext
-> => {
-  const mutationKey = getBlockControllerUpdateMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
-    ? options.mutation &&
-      "mutationKey" in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof blockControllerUpdate>>,
-    BlockControllerUpdateMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
 
-    return blockControllerUpdate(id, data, axiosOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
+export const getBlockControllerUpdateMutationKey = () => ['blockControllerUpdate'] as const;
 
-export type BlockControllerUpdateMutationResult = NonNullable<
-  Awaited<ReturnType<typeof blockControllerUpdate>>
->;
-export type BlockControllerUpdateMutationBody = CreateBlockModel;
-export type BlockControllerUpdateMutationError = AxiosError<void>;
-export type BlockControllerUpdateMutationVariables = {
-  id: number;
-  data: CreateBlockModel;
-};
+export const getBlockControllerUpdateMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof blockControllerUpdate>>, TError,BlockControllerUpdateMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof blockControllerUpdate>>, TError,BlockControllerUpdateMutationVariables, TContext> => {
 
-/**
+const mutationKey = getBlockControllerUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof blockControllerUpdate>>, BlockControllerUpdateMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  blockControllerUpdate(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BlockControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof blockControllerUpdate>>>
+    export type BlockControllerUpdateMutationBody = UpdateBlockModel
+    export type BlockControllerUpdateMutationError = void
+    export type BlockControllerUpdateMutationVariables = {id: number;data: UpdateBlockModel}
+
+    /**
  * @summary Update a block (Admin only)
  */
-export const useBlockControllerUpdate = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof blockControllerUpdate>>,
-      TError,
-      BlockControllerUpdateMutationVariables,
-      TContext
-    >;
-    axios?: AxiosRequestConfig;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof blockControllerUpdate>>,
-  TError,
-  BlockControllerUpdateMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getBlockControllerUpdateMutationOptions(options),
-    queryClient,
-  );
-};
-/**
+export const useBlockControllerUpdate = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof blockControllerUpdate>>, TError,BlockControllerUpdateMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof blockControllerUpdate>>,
+        TError,
+        BlockControllerUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getBlockControllerUpdateMutationOptions(options), queryClient);
+    }
+    /**
  * @summary Delete a block (Admin only)
  */
 export const blockControllerRemove = (
-  id: number,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return axios.delete(`/blocks/${id}`, options);
-};
+    id: number,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
 
-export const getBlockControllerRemoveUrl = (id: number) => {
-  return axios
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/blocks/${id}`,
-      baseURL: "",
-    });
-};
 
-export const getBlockControllerRemoveMutationKey = () =>
-  ["blockControllerRemove"] as const;
+      return customInstance<void>(
+      {url: `/blocks/${id}`, method: 'DELETE', signal
+    },
+      { ...options});
+    }
 
-export const getBlockControllerRemoveMutationOptions = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof blockControllerRemove>>,
-    TError,
-    BlockControllerRemoveMutationVariables,
-    TContext
-  >;
-  axios?: AxiosRequestConfig;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof blockControllerRemove>>,
-  TError,
-  BlockControllerRemoveMutationVariables,
-  TContext
-> => {
-  const mutationKey = getBlockControllerRemoveMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
-    ? options.mutation &&
-      "mutationKey" in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof blockControllerRemove>>,
-    BlockControllerRemoveMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
 
-    return blockControllerRemove(id, axiosOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
+export const getBlockControllerRemoveMutationKey = () => ['blockControllerRemove'] as const;
 
-export type BlockControllerRemoveMutationResult = NonNullable<
-  Awaited<ReturnType<typeof blockControllerRemove>>
->;
+export const getBlockControllerRemoveMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof blockControllerRemove>>, TError,BlockControllerRemoveMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof blockControllerRemove>>, TError,BlockControllerRemoveMutationVariables, TContext> => {
 
-export type BlockControllerRemoveMutationError = AxiosError<void>;
-export type BlockControllerRemoveMutationVariables = { id: number };
+const mutationKey = getBlockControllerRemoveMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-/**
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof blockControllerRemove>>, BlockControllerRemoveMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  blockControllerRemove(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BlockControllerRemoveMutationResult = NonNullable<Awaited<ReturnType<typeof blockControllerRemove>>>
+
+    export type BlockControllerRemoveMutationError = void
+    export type BlockControllerRemoveMutationVariables = {id: number}
+
+    /**
  * @summary Delete a block (Admin only)
  */
-export const useBlockControllerRemove = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof blockControllerRemove>>,
-      TError,
-      BlockControllerRemoveMutationVariables,
-      TContext
-    >;
-    axios?: AxiosRequestConfig;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof blockControllerRemove>>,
-  TError,
-  BlockControllerRemoveMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getBlockControllerRemoveMutationOptions(options),
-    queryClient,
-  );
-};
-/**
+export const useBlockControllerRemove = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof blockControllerRemove>>, TError,BlockControllerRemoveMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof blockControllerRemove>>,
+        TError,
+        BlockControllerRemoveMutationVariables,
+        TContext
+      > => {
+      return useMutation(getBlockControllerRemoveMutationOptions(options), queryClient);
+    }
+    /**
  * @summary Create a block for a post
  */
 export const postBlocksControllerCreate = (
-  postId: number,
-  createBlockModel: CreateBlockModel,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return axios.post(`/posts/${postId}/blocks`, createBlockModel, options);
-};
+    postId: number,
+    createBlockModel: CreateBlockModel,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
 
-export const getPostBlocksControllerCreateUrl = (postId: number) => {
-  return axios
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/posts/${postId}/blocks`,
-      baseURL: "",
-    });
-};
 
-export const getPostBlocksControllerCreateMutationKey = () =>
-  ["postBlocksControllerCreate"] as const;
+      return customInstance<void>(
+      {url: `/posts/${postId}/blocks`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createBlockModel, signal
+    },
+      { ...options});
+    }
 
-export const getPostBlocksControllerCreateMutationOptions = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof postBlocksControllerCreate>>,
-    TError,
-    PostBlocksControllerCreateMutationVariables,
-    TContext
-  >;
-  axios?: AxiosRequestConfig;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof postBlocksControllerCreate>>,
-  TError,
-  PostBlocksControllerCreateMutationVariables,
-  TContext
-> => {
-  const mutationKey = getPostBlocksControllerCreateMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
-    ? options.mutation &&
-      "mutationKey" in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof postBlocksControllerCreate>>,
-    PostBlocksControllerCreateMutationVariables
-  > = (props) => {
-    const { postId, data } = props ?? {};
 
-    return postBlocksControllerCreate(postId, data, axiosOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
+export const getPostBlocksControllerCreateMutationKey = () => ['postBlocksControllerCreate'] as const;
 
-export type PostBlocksControllerCreateMutationResult = NonNullable<
-  Awaited<ReturnType<typeof postBlocksControllerCreate>>
->;
-export type PostBlocksControllerCreateMutationBody = CreateBlockModel;
-export type PostBlocksControllerCreateMutationError = AxiosError<void>;
-export type PostBlocksControllerCreateMutationVariables = {
-  postId: number;
-  data: CreateBlockModel;
-};
+export const getPostBlocksControllerCreateMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBlocksControllerCreate>>, TError,PostBlocksControllerCreateMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof postBlocksControllerCreate>>, TError,PostBlocksControllerCreateMutationVariables, TContext> => {
 
-/**
+const mutationKey = getPostBlocksControllerCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postBlocksControllerCreate>>, PostBlocksControllerCreateMutationVariables> = (props) => {
+          const {postId,data} = props ?? {};
+
+          return  postBlocksControllerCreate(postId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostBlocksControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof postBlocksControllerCreate>>>
+    export type PostBlocksControllerCreateMutationBody = CreateBlockModel
+    export type PostBlocksControllerCreateMutationError = void
+    export type PostBlocksControllerCreateMutationVariables = {postId: number;data: CreateBlockModel}
+
+    /**
  * @summary Create a block for a post
  */
-export const usePostBlocksControllerCreate = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof postBlocksControllerCreate>>,
-      TError,
-      PostBlocksControllerCreateMutationVariables,
-      TContext
-    >;
-    axios?: AxiosRequestConfig;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof postBlocksControllerCreate>>,
-  TError,
-  PostBlocksControllerCreateMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getPostBlocksControllerCreateMutationOptions(options),
-    queryClient,
-  );
-};
-/**
+export const usePostBlocksControllerCreate = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postBlocksControllerCreate>>, TError,PostBlocksControllerCreateMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postBlocksControllerCreate>>,
+        TError,
+        PostBlocksControllerCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostBlocksControllerCreateMutationOptions(options), queryClient);
+    }
+    /**
  * @summary Get all blocks of a post (Admin only)
  */
 export const postBlocksControllerFindByPost = (
-  postId: number,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return axios.get(`/posts/${postId}/blocks`, options);
-};
-
-export const getPostBlocksControllerFindByPostUrl = (postId: number) => {
-  return axios
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/posts/${postId}/blocks`,
-      baseURL: "",
-    });
-};
-
-export const getPostBlocksControllerFindByPostQueryKey = (postId: number) => {
-  return [`/posts/${postId}/blocks`] as const;
-};
-
-export const getPostBlocksControllerFindByPostQueryOptions = <
-  TData = Awaited<ReturnType<typeof postBlocksControllerFindByPost>>,
-  TError = AxiosError<void>,
->(
-  postId: number,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof postBlocksControllerFindByPost>>,
-        TError,
-        TData
-      >
-    >;
-    axios?: AxiosRequestConfig;
-  },
+    postId: number,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
 
-  const queryKey =
-    queryOptions?.queryKey ?? getPostBlocksControllerFindByPostQueryKey(postId);
 
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof postBlocksControllerFindByPost>>
-  > = ({ signal }) =>
-    postBlocksControllerFindByPost(postId, { signal, ...axiosOptions });
+      return customInstance<void>(
+      {url: `/posts/${postId}/blocks`, method: 'GET', signal
+    },
+      { ...options});
+    }
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: postId !== null && postId !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<
-    Awaited<ReturnType<typeof postBlocksControllerFindByPost>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
 
-export type PostBlocksControllerFindByPostQueryResult = NonNullable<
-  Awaited<ReturnType<typeof postBlocksControllerFindByPost>>
->;
-export type PostBlocksControllerFindByPostQueryError = AxiosError<void>;
 
-export function usePostBlocksControllerFindByPost<
-  TData = Awaited<ReturnType<typeof postBlocksControllerFindByPost>>,
-  TError = AxiosError<void>,
->(
-  postId: number,
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof postBlocksControllerFindByPost>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
+
+export const getPostBlocksControllerFindByPostQueryKey = (postId: number,) => {
+    return [
+    `/posts/${postId}/blocks`
+    ] as const;
+    }
+
+
+export const getPostBlocksControllerFindByPostQueryOptions = <TData = Awaited<ReturnType<typeof postBlocksControllerFindByPost>>, TError = void>(postId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBlocksControllerFindByPost>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPostBlocksControllerFindByPostQueryKey(postId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof postBlocksControllerFindByPost>>> = ({ signal }) => postBlocksControllerFindByPost(postId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: postId !== null && postId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postBlocksControllerFindByPost>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PostBlocksControllerFindByPostQueryResult = NonNullable<Awaited<ReturnType<typeof postBlocksControllerFindByPost>>>
+export type PostBlocksControllerFindByPostQueryError = void
+
+
+export function usePostBlocksControllerFindByPost<TData = Awaited<ReturnType<typeof postBlocksControllerFindByPost>>, TError = void>(
+ postId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBlocksControllerFindByPost>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof postBlocksControllerFindByPost>>,
           TError,
           Awaited<ReturnType<typeof postBlocksControllerFindByPost>>
-        >,
-        "initialData"
-      >;
-    axios?: AxiosRequestConfig;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function usePostBlocksControllerFindByPost<
-  TData = Awaited<ReturnType<typeof postBlocksControllerFindByPost>>,
-  TError = AxiosError<void>,
->(
-  postId: number,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof postBlocksControllerFindByPost>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePostBlocksControllerFindByPost<TData = Awaited<ReturnType<typeof postBlocksControllerFindByPost>>, TError = void>(
+ postId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBlocksControllerFindByPost>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof postBlocksControllerFindByPost>>,
           TError,
           Awaited<ReturnType<typeof postBlocksControllerFindByPost>>
-        >,
-        "initialData"
-      >;
-    axios?: AxiosRequestConfig;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function usePostBlocksControllerFindByPost<
-  TData = Awaited<ReturnType<typeof postBlocksControllerFindByPost>>,
-  TError = AxiosError<void>,
->(
-  postId: number,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof postBlocksControllerFindByPost>>,
-        TError,
-        TData
-      >
-    >;
-    axios?: AxiosRequestConfig;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePostBlocksControllerFindByPost<TData = Awaited<ReturnType<typeof postBlocksControllerFindByPost>>, TError = void>(
+ postId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBlocksControllerFindByPost>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get all blocks of a post (Admin only)
  */
 
-export function usePostBlocksControllerFindByPost<
-  TData = Awaited<ReturnType<typeof postBlocksControllerFindByPost>>,
-  TError = AxiosError<void>,
->(
-  postId: number,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof postBlocksControllerFindByPost>>,
-        TError,
-        TData
-      >
-    >;
-    axios?: AxiosRequestConfig;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-} {
-  const queryOptions = getPostBlocksControllerFindByPostQueryOptions(
-    postId,
-    options,
-  );
+export function usePostBlocksControllerFindByPost<TData = Awaited<ReturnType<typeof postBlocksControllerFindByPost>>, TError = void>(
+ postId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBlocksControllerFindByPost>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  const queryOptions = getPostBlocksControllerFindByPostQueryOptions(postId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
 
 /**
  * @summary Get next blocks of a post (Admin only)
  */
 export const postBlocksControllerFindNextBlocks = (
-  postId: number,
-  params: PostBlocksControllerFindNextBlocksParams,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return axios.get(`/posts/${postId}/blocks/next`, {
-    ...options,
-    params: { ...params, ...options?.params },
-  });
-};
-
-export const getPostBlocksControllerFindNextBlocksUrl = (
-  postId: number,
-  params: PostBlocksControllerFindNextBlocksParams,
+    postId: number,
+    params: PostBlocksControllerFindNextBlocksParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
-  return axios
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/posts/${postId}/blocks/next`,
-      baseURL: "",
-      params,
-    });
-};
 
-export const getPostBlocksControllerFindNextBlocksQueryKey = (
-  postId: number,
-  params?: PostBlocksControllerFindNextBlocksParams,
+
+      return customInstance<void>(
+      {url: `/posts/${postId}/blocks/next`, method: 'GET',
+        params, signal
+    },
+      { ...options});
+    }
+
+
+
+
+export const getPostBlocksControllerFindNextBlocksQueryKey = (postId: number,
+    params?: PostBlocksControllerFindNextBlocksParams,) => {
+    return [
+    `/posts/${postId}/blocks/next`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getPostBlocksControllerFindNextBlocksQueryOptions = <TData = Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>, TError = void>(postId: number,
+    params: PostBlocksControllerFindNextBlocksParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
-  return [`/posts/${postId}/blocks/next`, ...(params ? [params] : [])] as const;
-};
 
-export const getPostBlocksControllerFindNextBlocksQueryOptions = <
-  TData = Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>,
-  TError = AxiosError<void>,
->(
-  postId: number,
-  params: PostBlocksControllerFindNextBlocksParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>,
-        TError,
-        TData
-      >
-    >;
-    axios?: AxiosRequestConfig;
-  },
-) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =
-    queryOptions?.queryKey ??
-    getPostBlocksControllerFindNextBlocksQueryKey(postId, params);
+  const queryKey =  queryOptions?.queryKey ?? getPostBlocksControllerFindNextBlocksQueryKey(postId,params);
 
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>
-  > = ({ signal }) =>
-    postBlocksControllerFindNextBlocks(postId, params, {
-      signal,
-      ...axiosOptions,
-    });
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: postId !== null && postId !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<
-    Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
 
-export type PostBlocksControllerFindNextBlocksQueryResult = NonNullable<
-  Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>
->;
-export type PostBlocksControllerFindNextBlocksQueryError = AxiosError<void>;
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>> = ({ signal }) => postBlocksControllerFindNextBlocks(postId,params, requestOptions, signal);
 
-export function usePostBlocksControllerFindNextBlocks<
-  TData = Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>,
-  TError = AxiosError<void>,
->(
-  postId: number,
-  params: PostBlocksControllerFindNextBlocksParams,
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
+
+
+
+
+   return  { queryKey, queryFn, enabled: postId !== null && postId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PostBlocksControllerFindNextBlocksQueryResult = NonNullable<Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>>
+export type PostBlocksControllerFindNextBlocksQueryError = void
+
+
+export function usePostBlocksControllerFindNextBlocks<TData = Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>, TError = void>(
+ postId: number,
+    params: PostBlocksControllerFindNextBlocksParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>,
           TError,
           Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>
-        >,
-        "initialData"
-      >;
-    axios?: AxiosRequestConfig;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function usePostBlocksControllerFindNextBlocks<
-  TData = Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>,
-  TError = AxiosError<void>,
->(
-  postId: number,
-  params: PostBlocksControllerFindNextBlocksParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePostBlocksControllerFindNextBlocks<TData = Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>, TError = void>(
+ postId: number,
+    params: PostBlocksControllerFindNextBlocksParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>,
           TError,
           Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>
-        >,
-        "initialData"
-      >;
-    axios?: AxiosRequestConfig;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
-export function usePostBlocksControllerFindNextBlocks<
-  TData = Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>,
-  TError = AxiosError<void>,
->(
-  postId: number,
-  params: PostBlocksControllerFindNextBlocksParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>,
-        TError,
-        TData
-      >
-    >;
-    axios?: AxiosRequestConfig;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePostBlocksControllerFindNextBlocks<TData = Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>, TError = void>(
+ postId: number,
+    params: PostBlocksControllerFindNextBlocksParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get next blocks of a post (Admin only)
  */
 
-export function usePostBlocksControllerFindNextBlocks<
-  TData = Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>,
-  TError = AxiosError<void>,
->(
-  postId: number,
-  params: PostBlocksControllerFindNextBlocksParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>,
-        TError,
-        TData
-      >
-    >;
-    axios?: AxiosRequestConfig;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-} {
-  const queryOptions = getPostBlocksControllerFindNextBlocksQueryOptions(
-    postId,
-    params,
-    options,
-  );
+export function usePostBlocksControllerFindNextBlocks<TData = Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>, TError = void>(
+ postId: number,
+    params: PostBlocksControllerFindNextBlocksParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postBlocksControllerFindNextBlocks>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  const queryOptions = getPostBlocksControllerFindNextBlocksQueryOptions(postId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+

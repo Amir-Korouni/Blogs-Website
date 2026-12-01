@@ -25,12 +25,13 @@ import {
 } from "../../../shared/ui/alert-dialog";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { useCategoriesControllerDeleteCategory } from "@/shared/api/generated";
+import { notificationManager } from "@/shared/lib/notifications/notifications";
+import { ApiError } from "@/shared/lib/error/api.error";
 
 type CategoryTableProps = {
   categories: Category[];
-  accessToken: string;
+  accessToken: string | undefined;
 };
 
 export default function DataTableCategory({
@@ -42,23 +43,32 @@ export default function DataTableCategory({
 
   const { mutate: deleteCategory, isPending } =
     useCategoriesControllerDeleteCategory({
-      axios: {
+      request: {
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
       },
       mutation: {
         onSuccess: () => {
-          toast.success("Delete Category was successfully");
+          notificationManager.success(
+            "Category Deleted",
+            "Category successfully deleted.",
+          );
 
           setSelectedPostId(null);
           queryClient.invalidateQueries({
             queryKey: ["/categories"],
           });
         },
-        onError: (error) => {
-          console.error("Failed to delete post:", error);
-          toast.error("Failed to delete category.");
+        onError: (error: Error) => {
+          const appError = new ApiError(
+            new Error(error.message ?? "Delete Category failed."),
+          );
+
+          notificationManager.error(
+            "Delete Post Failed",
+            appError.displayMessage,
+          );
         },
       },
     });

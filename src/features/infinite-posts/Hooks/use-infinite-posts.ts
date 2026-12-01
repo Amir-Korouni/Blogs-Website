@@ -4,6 +4,7 @@ import { postsControllerGetPosts } from "@/shared/api/generated";
 type InfinitePostsParams = {
   search?: string;
   categoryId?: number;
+  authorId?: number;
 };
 
 export function useInfinitePosts(params: InfinitePostsParams) {
@@ -19,9 +20,9 @@ export function useInfinitePosts(params: InfinitePostsParams) {
       }),
 
     getNextPageParam: (lastPage) => {
-      if (!lastPage.data.hasMore) return undefined;
+      if (!lastPage.hasMore) return undefined;
 
-      return lastPage.data.nextSkip;
+      return lastPage.nextSkip;
     },
   });
 }

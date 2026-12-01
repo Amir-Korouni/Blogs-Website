@@ -13,15 +13,17 @@ import type {
   UseMutationResult,
 } from "@tanstack/react-query";
 
-import type { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
-
 import type {
   ChangePasswordModels,
   CreateUserModels,
   LoginAuthModels,
 } from "../models";
-import { apiClient } from "../../client.service";
+
+import { customInstance } from "../../custom-instance";
 import { LoginResponse } from "@/features/auth/types/auth-response.type";
+import { Signup } from "@/shared/Types/general.type";
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
  * Creates a new user account.
@@ -29,28 +31,26 @@ import { LoginResponse } from "@/features/auth/types/auth-response.type";
  */
 export const authControllerRegister = (
   createUserModels: CreateUserModels,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.post(`/auth/register`, createUserModels, options);
-};
-
-export const getAuthControllerRegisterUrl = () => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<Signup>(
+    {
       url: `/auth/register`,
-      baseURL: "",
-    });
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: createUserModels,
+      signal,
+    },
+    { ...options },
+  );
 };
 
 export const getAuthControllerRegisterMutationKey = () =>
   ["authControllerRegister"] as const;
 
 export const getAuthControllerRegisterMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -59,7 +59,7 @@ export const getAuthControllerRegisterMutationOptions = <
     AuthControllerRegisterMutationVariables,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof authControllerRegister>>,
   TError,
@@ -67,13 +67,13 @@ export const getAuthControllerRegisterMutationOptions = <
   TContext
 > => {
   const mutationKey = getAuthControllerRegisterMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof authControllerRegister>>,
@@ -81,7 +81,7 @@ export const getAuthControllerRegisterMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return authControllerRegister(data, axiosOptions);
+    return authControllerRegister(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -91,7 +91,7 @@ export type AuthControllerRegisterMutationResult = NonNullable<
   Awaited<ReturnType<typeof authControllerRegister>>
 >;
 export type AuthControllerRegisterMutationBody = CreateUserModels;
-export type AuthControllerRegisterMutationError = AxiosError<void>;
+export type AuthControllerRegisterMutationError = void;
 export type AuthControllerRegisterMutationVariables = {
   data: CreateUserModels;
 };
@@ -99,10 +99,7 @@ export type AuthControllerRegisterMutationVariables = {
 /**
  * @summary Register a new user
  */
-export const useAuthControllerRegister = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(
+export const useAuthControllerRegister = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof authControllerRegister>>,
@@ -110,7 +107,7 @@ export const useAuthControllerRegister = <
       AuthControllerRegisterMutationVariables,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -130,28 +127,26 @@ export const useAuthControllerRegister = <
  */
 export const authControllerLogin = (
   loginAuthModels: LoginAuthModels,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<LoginResponse>> => {
-  return apiClient.post(`/auth/login`, loginAuthModels, options);
-};
-
-export const getAuthControllerLoginUrl = () => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<LoginResponse>(
+    {
       url: `/auth/login`,
-      baseURL: "",
-    });
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: loginAuthModels,
+      signal,
+    },
+    { ...options },
+  );
 };
 
 export const getAuthControllerLoginMutationKey = () =>
   ["authControllerLogin"] as const;
 
 export const getAuthControllerLoginMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -160,7 +155,7 @@ export const getAuthControllerLoginMutationOptions = <
     AuthControllerLoginMutationVariables,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof authControllerLogin>>,
   TError,
@@ -168,13 +163,13 @@ export const getAuthControllerLoginMutationOptions = <
   TContext
 > => {
   const mutationKey = getAuthControllerLoginMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof authControllerLogin>>,
@@ -182,7 +177,7 @@ export const getAuthControllerLoginMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return authControllerLogin(data, axiosOptions);
+    return authControllerLogin(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -192,16 +187,13 @@ export type AuthControllerLoginMutationResult = NonNullable<
   Awaited<ReturnType<typeof authControllerLogin>>
 >;
 export type AuthControllerLoginMutationBody = LoginAuthModels;
-export type AuthControllerLoginMutationError = AxiosError<void>;
+export type AuthControllerLoginMutationError = void;
 export type AuthControllerLoginMutationVariables = { data: LoginAuthModels };
 
 /**
  * @summary User login
  */
-export const useAuthControllerLogin = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(
+export const useAuthControllerLogin = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof authControllerLogin>>,
@@ -209,7 +201,7 @@ export const useAuthControllerLogin = <
       AuthControllerLoginMutationVariables,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -229,28 +221,26 @@ export const useAuthControllerLogin = <
  */
 export const authControllerChangePassword = (
   changePasswordModels: ChangePasswordModels,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.post(`/auth/change-password`, changePasswordModels, options);
-};
-
-export const getAuthControllerChangePasswordUrl = () => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    {
       url: `/auth/change-password`,
-      baseURL: "",
-    });
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: changePasswordModels,
+      signal,
+    },
+    { ...options },
+  );
 };
 
 export const getAuthControllerChangePasswordMutationKey = () =>
   ["authControllerChangePassword"] as const;
 
 export const getAuthControllerChangePasswordMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -259,7 +249,7 @@ export const getAuthControllerChangePasswordMutationOptions = <
     AuthControllerChangePasswordMutationVariables,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof authControllerChangePassword>>,
   TError,
@@ -267,13 +257,13 @@ export const getAuthControllerChangePasswordMutationOptions = <
   TContext
 > => {
   const mutationKey = getAuthControllerChangePasswordMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof authControllerChangePassword>>,
@@ -281,7 +271,7 @@ export const getAuthControllerChangePasswordMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return authControllerChangePassword(data, axiosOptions);
+    return authControllerChangePassword(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -291,7 +281,7 @@ export type AuthControllerChangePasswordMutationResult = NonNullable<
   Awaited<ReturnType<typeof authControllerChangePassword>>
 >;
 export type AuthControllerChangePasswordMutationBody = ChangePasswordModels;
-export type AuthControllerChangePasswordMutationError = AxiosError<void>;
+export type AuthControllerChangePasswordMutationError = void;
 export type AuthControllerChangePasswordMutationVariables = {
   data: ChangePasswordModels;
 };
@@ -300,7 +290,7 @@ export type AuthControllerChangePasswordMutationVariables = {
  * @summary Change user password
  */
 export const useAuthControllerChangePassword = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(
   options?: {
@@ -310,7 +300,7 @@ export const useAuthControllerChangePassword = <
       AuthControllerChangePasswordMutationVariables,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -329,28 +319,20 @@ export const useAuthControllerChangePassword = <
  * @summary User logout
  */
 export const authControllerLogout = (
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.post(`/auth/logout`, undefined, options);
-};
-
-export const getAuthControllerLogoutUrl = () => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/auth/logout`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    { url: `/auth/logout`, method: "POST", signal },
+    { ...options },
+  );
 };
 
 export const getAuthControllerLogoutMutationKey = () =>
   ["authControllerLogout"] as const;
 
 export const getAuthControllerLogoutMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -359,7 +341,7 @@ export const getAuthControllerLogoutMutationOptions = <
     void,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof authControllerLogout>>,
   TError,
@@ -367,19 +349,19 @@ export const getAuthControllerLogoutMutationOptions = <
   TContext
 > => {
   const mutationKey = getAuthControllerLogoutMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof authControllerLogout>>,
     void
   > = () => {
-    return authControllerLogout(axiosOptions);
+    return authControllerLogout(requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -389,15 +371,12 @@ export type AuthControllerLogoutMutationResult = NonNullable<
   Awaited<ReturnType<typeof authControllerLogout>>
 >;
 
-export type AuthControllerLogoutMutationError = AxiosError<void>;
+export type AuthControllerLogoutMutationError = void;
 
 /**
  * @summary User logout
  */
-export const useAuthControllerLogout = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(
+export const useAuthControllerLogout = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof authControllerLogout>>,
@@ -405,7 +384,7 @@ export const useAuthControllerLogout = <
       void,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -420,28 +399,20 @@ export const useAuthControllerLogout = <
   );
 };
 export const authControllerRefresh = (
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.post(`/auth/refresh`, undefined, options);
-};
-
-export const getAuthControllerRefreshUrl = () => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/auth/refresh`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    { url: `/auth/refresh`, method: "POST", signal },
+    { ...options },
+  );
 };
 
 export const getAuthControllerRefreshMutationKey = () =>
   ["authControllerRefresh"] as const;
 
 export const getAuthControllerRefreshMutationOptions = <
-  TError = AxiosError<unknown>,
+  TError = unknown,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -450,7 +421,7 @@ export const getAuthControllerRefreshMutationOptions = <
     void,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof authControllerRefresh>>,
   TError,
@@ -458,19 +429,19 @@ export const getAuthControllerRefreshMutationOptions = <
   TContext
 > => {
   const mutationKey = getAuthControllerRefreshMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof authControllerRefresh>>,
     void
   > = () => {
-    return authControllerRefresh(axiosOptions);
+    return authControllerRefresh(requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -480,12 +451,9 @@ export type AuthControllerRefreshMutationResult = NonNullable<
   Awaited<ReturnType<typeof authControllerRefresh>>
 >;
 
-export type AuthControllerRefreshMutationError = AxiosError<unknown>;
+export type AuthControllerRefreshMutationError = unknown;
 
-export const useAuthControllerRefresh = <
-  TError = AxiosError<unknown>,
-  TContext = unknown,
->(
+export const useAuthControllerRefresh = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof authControllerRefresh>>,
@@ -493,7 +461,7 @@ export const useAuthControllerRefresh = <
       void,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<

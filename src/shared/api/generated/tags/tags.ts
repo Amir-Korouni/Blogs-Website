@@ -21,12 +21,12 @@ import type {
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import axios from "axios";
-import type { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
-
 import type { CreateTagModels, UpdateTagModels } from "../models";
-import { Posts, Tag } from "@/shared/Types/general.type";
-import { apiClient } from "../../client.service";
+
+import { customInstance } from "../../custom-instance";
+import { Tag } from "@/shared/Types/general.type";
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
   query: T,
@@ -51,21 +51,13 @@ const withQueryKey = <T extends object, K>(
  * @summary Get all tags
  */
 export const tagControllerGetTags = (
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<Tag[]>> => {
-  return apiClient.get(`/tags`, options);
-};
-
-export const getTagControllerGetTagsUrl = () => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/tags`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<Tag[]>(
+    { url: `/tags`, method: "GET", signal },
+    { ...options },
+  );
 };
 
 export const getTagControllerGetTagsQueryKey = () => {
@@ -74,7 +66,7 @@ export const getTagControllerGetTagsQueryKey = () => {
 
 export const getTagControllerGetTagsQueryOptions = <
   TData = Awaited<ReturnType<typeof tagControllerGetTags>>,
-  TError = AxiosError<unknown>,
+  TError = unknown,
 >(options?: {
   query?: Partial<
     UseQueryOptions<
@@ -83,15 +75,15 @@ export const getTagControllerGetTagsQueryOptions = <
       TData
     >
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey = queryOptions?.queryKey ?? getTagControllerGetTagsQueryKey();
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof tagControllerGetTags>>
-  > = ({ signal }) => tagControllerGetTags({ signal, ...axiosOptions });
+  > = ({ signal }) => tagControllerGetTags(requestOptions, signal);
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof tagControllerGetTags>>,
@@ -103,11 +95,11 @@ export const getTagControllerGetTagsQueryOptions = <
 export type TagControllerGetTagsQueryResult = NonNullable<
   Awaited<ReturnType<typeof tagControllerGetTags>>
 >;
-export type TagControllerGetTagsQueryError = AxiosError<unknown>;
+export type TagControllerGetTagsQueryError = unknown;
 
 export function useTagControllerGetTags<
   TData = Awaited<ReturnType<typeof tagControllerGetTags>>,
-  TError = AxiosError<unknown>,
+  TError = unknown,
 >(
   options: {
     query: Partial<
@@ -125,7 +117,7 @@ export function useTagControllerGetTags<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -133,7 +125,7 @@ export function useTagControllerGetTags<
 };
 export function useTagControllerGetTags<
   TData = Awaited<ReturnType<typeof tagControllerGetTags>>,
-  TError = AxiosError<unknown>,
+  TError = unknown,
 >(
   options?: {
     query?: Partial<
@@ -151,7 +143,7 @@ export function useTagControllerGetTags<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -159,7 +151,7 @@ export function useTagControllerGetTags<
 };
 export function useTagControllerGetTags<
   TData = Awaited<ReturnType<typeof tagControllerGetTags>>,
-  TError = AxiosError<unknown>,
+  TError = unknown,
 >(
   options?: {
     query?: Partial<
@@ -169,7 +161,7 @@ export function useTagControllerGetTags<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -181,7 +173,7 @@ export function useTagControllerGetTags<
 
 export function useTagControllerGetTags<
   TData = Awaited<ReturnType<typeof tagControllerGetTags>>,
-  TError = AxiosError<unknown>,
+  TError = unknown,
 >(
   options?: {
     query?: Partial<
@@ -191,7 +183,7 @@ export function useTagControllerGetTags<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -213,28 +205,26 @@ export function useTagControllerGetTags<
  */
 export const tagControllerCreateTag = (
   createTagModels: CreateTagModels,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.post(`/tags`, createTagModels, options);
-};
-
-export const getTagControllerCreateTagUrl = () => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    {
       url: `/tags`,
-      baseURL: "",
-    });
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: createTagModels,
+      signal,
+    },
+    { ...options },
+  );
 };
 
 export const getTagControllerCreateTagMutationKey = () =>
   ["tagControllerCreateTag"] as const;
 
 export const getTagControllerCreateTagMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -243,7 +233,7 @@ export const getTagControllerCreateTagMutationOptions = <
     TagControllerCreateTagMutationVariables,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof tagControllerCreateTag>>,
   TError,
@@ -251,13 +241,13 @@ export const getTagControllerCreateTagMutationOptions = <
   TContext
 > => {
   const mutationKey = getTagControllerCreateTagMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof tagControllerCreateTag>>,
@@ -265,7 +255,7 @@ export const getTagControllerCreateTagMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return tagControllerCreateTag(data, axiosOptions);
+    return tagControllerCreateTag(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -275,16 +265,13 @@ export type TagControllerCreateTagMutationResult = NonNullable<
   Awaited<ReturnType<typeof tagControllerCreateTag>>
 >;
 export type TagControllerCreateTagMutationBody = CreateTagModels;
-export type TagControllerCreateTagMutationError = AxiosError<void>;
+export type TagControllerCreateTagMutationError = void;
 export type TagControllerCreateTagMutationVariables = { data: CreateTagModels };
 
 /**
  * @summary Create a tag
  */
-export const useTagControllerCreateTag = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(
+export const useTagControllerCreateTag = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof tagControllerCreateTag>>,
@@ -292,7 +279,7 @@ export const useTagControllerCreateTag = <
       TagControllerCreateTagMutationVariables,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -312,21 +299,13 @@ export const useTagControllerCreateTag = <
  */
 export const tagControllerGetTag = (
   id: number,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return axios.get(`/tags/${id}`, options);
-};
-
-export const getTagControllerGetTagUrl = (id: number) => {
-  return axios
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/tags/${id}`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    { url: `/tags/${id}`, method: "GET", signal },
+    { ...options },
+  );
 };
 
 export const getTagControllerGetTagQueryKey = (id: number) => {
@@ -335,7 +314,7 @@ export const getTagControllerGetTagQueryKey = (id: number) => {
 
 export const getTagControllerGetTagQueryOptions = <
   TData = Awaited<ReturnType<typeof tagControllerGetTag>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -346,16 +325,16 @@ export const getTagControllerGetTagQueryOptions = <
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
 ) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey = queryOptions?.queryKey ?? getTagControllerGetTagQueryKey(id);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof tagControllerGetTag>>
-  > = ({ signal }) => tagControllerGetTag(id, { signal, ...axiosOptions });
+  > = ({ signal }) => tagControllerGetTag(id, requestOptions, signal);
 
   return {
     queryKey,
@@ -372,11 +351,11 @@ export const getTagControllerGetTagQueryOptions = <
 export type TagControllerGetTagQueryResult = NonNullable<
   Awaited<ReturnType<typeof tagControllerGetTag>>
 >;
-export type TagControllerGetTagQueryError = AxiosError<void>;
+export type TagControllerGetTagQueryError = void;
 
 export function useTagControllerGetTag<
   TData = Awaited<ReturnType<typeof tagControllerGetTag>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options: {
@@ -395,7 +374,7 @@ export function useTagControllerGetTag<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -403,7 +382,7 @@ export function useTagControllerGetTag<
 };
 export function useTagControllerGetTag<
   TData = Awaited<ReturnType<typeof tagControllerGetTag>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -422,7 +401,7 @@ export function useTagControllerGetTag<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -430,7 +409,7 @@ export function useTagControllerGetTag<
 };
 export function useTagControllerGetTag<
   TData = Awaited<ReturnType<typeof tagControllerGetTag>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -441,7 +420,7 @@ export function useTagControllerGetTag<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -453,7 +432,7 @@ export function useTagControllerGetTag<
 
 export function useTagControllerGetTag<
   TData = Awaited<ReturnType<typeof tagControllerGetTag>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -464,7 +443,7 @@ export function useTagControllerGetTag<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -487,28 +466,26 @@ export function useTagControllerGetTag<
 export const tagControllerUpdateTag = (
   id: number,
   updateTagModels: UpdateTagModels,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.patch(`/tags/${id}`, updateTagModels, options);
-};
-
-export const getTagControllerUpdateTagUrl = (id: number) => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    {
       url: `/tags/${id}`,
-      baseURL: "",
-    });
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      data: updateTagModels,
+      signal,
+    },
+    { ...options },
+  );
 };
 
 export const getTagControllerUpdateTagMutationKey = () =>
   ["tagControllerUpdateTag"] as const;
 
 export const getTagControllerUpdateTagMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -517,7 +494,7 @@ export const getTagControllerUpdateTagMutationOptions = <
     TagControllerUpdateTagMutationVariables,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof tagControllerUpdateTag>>,
   TError,
@@ -525,13 +502,13 @@ export const getTagControllerUpdateTagMutationOptions = <
   TContext
 > => {
   const mutationKey = getTagControllerUpdateTagMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof tagControllerUpdateTag>>,
@@ -539,7 +516,7 @@ export const getTagControllerUpdateTagMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return tagControllerUpdateTag(id, data, axiosOptions);
+    return tagControllerUpdateTag(id, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -549,7 +526,7 @@ export type TagControllerUpdateTagMutationResult = NonNullable<
   Awaited<ReturnType<typeof tagControllerUpdateTag>>
 >;
 export type TagControllerUpdateTagMutationBody = UpdateTagModels;
-export type TagControllerUpdateTagMutationError = AxiosError<void>;
+export type TagControllerUpdateTagMutationError = void;
 export type TagControllerUpdateTagMutationVariables = {
   id: number;
   data: UpdateTagModels;
@@ -558,10 +535,7 @@ export type TagControllerUpdateTagMutationVariables = {
 /**
  * @summary Update a tag
  */
-export const useTagControllerUpdateTag = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(
+export const useTagControllerUpdateTag = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof tagControllerUpdateTag>>,
@@ -569,7 +543,7 @@ export const useTagControllerUpdateTag = <
       TagControllerUpdateTagMutationVariables,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -589,28 +563,20 @@ export const useTagControllerUpdateTag = <
  */
 export const tagControllerDeleteTag = (
   id: number,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.delete(`/tags/${id}`, options);
-};
-
-export const getTagControllerDeleteTagUrl = (id: number) => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/tags/${id}`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    { url: `/tags/${id}`, method: "DELETE", signal },
+    { ...options },
+  );
 };
 
 export const getTagControllerDeleteTagMutationKey = () =>
   ["tagControllerDeleteTag"] as const;
 
 export const getTagControllerDeleteTagMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -619,7 +585,7 @@ export const getTagControllerDeleteTagMutationOptions = <
     TagControllerDeleteTagMutationVariables,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof tagControllerDeleteTag>>,
   TError,
@@ -627,13 +593,13 @@ export const getTagControllerDeleteTagMutationOptions = <
   TContext
 > => {
   const mutationKey = getTagControllerDeleteTagMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof tagControllerDeleteTag>>,
@@ -641,7 +607,7 @@ export const getTagControllerDeleteTagMutationOptions = <
   > = (props) => {
     const { id } = props ?? {};
 
-    return tagControllerDeleteTag(id, axiosOptions);
+    return tagControllerDeleteTag(id, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -651,16 +617,13 @@ export type TagControllerDeleteTagMutationResult = NonNullable<
   Awaited<ReturnType<typeof tagControllerDeleteTag>>
 >;
 
-export type TagControllerDeleteTagMutationError = AxiosError<void>;
+export type TagControllerDeleteTagMutationError = void;
 export type TagControllerDeleteTagMutationVariables = { id: number };
 
 /**
  * @summary Delete a tag
  */
-export const useTagControllerDeleteTag = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(
+export const useTagControllerDeleteTag = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof tagControllerDeleteTag>>,
@@ -668,7 +631,7 @@ export const useTagControllerDeleteTag = <
       TagControllerDeleteTagMutationVariables,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<

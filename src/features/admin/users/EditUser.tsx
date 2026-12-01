@@ -47,7 +47,7 @@ const formSchema = z.object({
 
 type editUserType = {
   userId: number;
-  accessToken: string;
+  accessToken: string | undefined;
 };
 
 type FormInput = z.input<typeof formSchema>;
@@ -68,7 +68,7 @@ export function EditUser({ userId, accessToken }: editUserType) {
   const router = useRouter();
 
   const { mutate: editUsers, isPending } = useUsersControllerUpdateUser({
-    axios: {
+    request: {
       headers: { Authorization: `Bearer ${accessToken}` },
     },
     mutation: {
@@ -205,7 +205,7 @@ export function EditUser({ userId, accessToken }: editUserType) {
             Reset
           </Button>
           <Button type="submit" form="form-rhf-demo">
-            update user
+            {isPending ? "Updating" : "Update User"}
           </Button>
         </Field>
       </CardFooter>

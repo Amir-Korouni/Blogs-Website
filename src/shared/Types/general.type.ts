@@ -3,6 +3,9 @@ export type User = {
   username: string;
   email: string;
   role: "user" | "admin";
+  avatar: {
+    id: number;
+  } | null;
 };
 
 export type Category = {
@@ -32,8 +35,8 @@ export type Posts = {
   id: number;
   title: string;
   slug: string;
-  content: string;
-  excerpt: string;
+  description: string;
+  content: string; // TinyMCE HTML content
   status: PostStatus;
   author: User;
   category: Category;
@@ -41,6 +44,16 @@ export type Posts = {
   tags: Tag[];
   createdAt: string;
   updatedAt: string;
+};
+
+export type CreatePost = {
+  title: string;
+  description: string;
+  content: string;
+  categoryId: number;
+  coverMediaId: number | null;
+  tagIds: number[];
+  status: PostStatus;
 };
 
 export type analytics = {
@@ -55,8 +68,24 @@ export type useQueryAuth = {
   accessToken: string;
 };
 
-export type PaginatedResponse = {
+export type infiniteResponse = {
   items: Posts[];
   hasMore: boolean;
   nextSkip: number;
+};
+
+export type Signup = {
+  username: string;
+  email: string;
+  password: string;
+};
+
+export type PaginatedPost = {
+  items: Posts[];
+  total: number;
+};
+
+export type PaginatedUser = {
+  items: User[];
+  total: number;
 };

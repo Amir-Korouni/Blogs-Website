@@ -6,33 +6,46 @@ import Link from "next/link";
 import Search from "@/features/public/Search";
 import { auth } from "@/shared/lib/auth/auth";
 import { postsControllerGetAllPostsForAdmin } from "@/shared/api/generated";
+import { PostsControllerGetAllPostsForAdminStatus } from "@/shared/api/generated/models";
 
 type PageProps = {
   searchParams: Promise<{
     page?: string;
     query?: string;
     category?: string;
-    status?: string;
+    status?: PostsControllerGetAllPostsForAdminStatus;
   }>;
 };
 
 const Page = async ({ searchParams }: PageProps) => {
   const { page, query, category, status } = await searchParams;
 
-  console.log(status);
-
-  const limit = 7;
+  const limit = 4;
   const currentPage = Math.max(1, Number(page) || 1);
+  const skip = (currentPage - 1) * limit;
 
   const session = await auth();
 
   let data;
+  let totalPages;
 
   try {
-    const response = await postsControllerGetAllPostsForAdmin({
-      headers: { Authorization: `Bearer ${session?.user.accessToken}` },
-    });
-    data = response.data;
+    const response = await postsControllerGetAllPostsForAdmin(
+      {
+        skip,
+        search: query,
+        status: status,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${session?.user.accessToken}`,
+        },
+      },
+    );
+    console.log(response);
+
+    data = response.items;
+    totalPages = Math.ceil(response.total / limit);
   } catch {
     return (
       <section className="flex flex-1 items-center justify-center p-6">
@@ -64,7 +77,7 @@ const Page = async ({ searchParams }: PageProps) => {
           <div className="w-full h-full flex flex-col gap-4 py-4 md:gap-6 md:py-6">
             <DataTable data={data} accessToken={session?.user.accessToken} />
           </div>
-          {/* <Pagination currentPage={currentPage} totalPages={pages} /> */}
+          <Pagination currentPage={currentPage} totalPages={totalPages} />
         </div>
       </div>
     </>

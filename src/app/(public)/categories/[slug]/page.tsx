@@ -14,7 +14,7 @@ type PageProps = {
 const getCategoryBySlug = cache(async (slug: string) => {
   const response = await categoriesControllerGetCategories();
 
-  return response.data.find((category) => category.slug === slug) ?? null;
+  return response.find((category) => category.slug === slug) ?? null;
 });
 
 export async function generateMetadata({
@@ -43,12 +43,12 @@ export default async function Page({ params }: PageProps) {
   if (!category) {
     notFound();
   }
-
+  
   const postsResponse = await postsControllerGetPosts({
     categoryId: category.id,
   });
 
-  const posts = postsResponse.data.items;
+  const posts = postsResponse.items;
 
   return (
     <main className="w-full">

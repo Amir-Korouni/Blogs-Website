@@ -13,13 +13,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const postDetail = await postsControllerGetPost(Number(slug));
 
-  if (!postDetail.data) {
+  if (!postDetail) {
     return {
       title: "Page not found.",
     };
   }
 
-  const post = postDetail.data;
+  const post = postDetail;
 
   return {
     title: post.title,
@@ -32,10 +32,10 @@ const Page = async ({ params }: PageProps) => {
   console.log("SLUG:", slug);
   const postDetail = await postsControllerGetPost(Number(slug));
 
-  if (!postDetail.data) {
+  if (!postDetail) {
     notFound();
   }
-  const post = postDetail.data;
+  const post = postDetail;
 
   return (
     <>

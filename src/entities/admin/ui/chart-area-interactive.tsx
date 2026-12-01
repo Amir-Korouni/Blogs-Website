@@ -36,7 +36,7 @@ export function ChartAreaInteractive({ accessToken }: useQueryAuth) {
   const { data, isError, isLoading, error } = useViewControllerGetDailyViews(
     { startDate: "2026-11-10", endDate: "2026-11-30" },
     {
-      axios: {
+      request: {
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
@@ -55,10 +55,10 @@ export function ChartAreaInteractive({ accessToken }: useQueryAuth) {
     return <p>Failed to load popular posts.</p>;
   }
 
-  const dailyViews = (data?.data ?? []) as DailyView[];
+  const dailyViews = (data ?? []) as DailyView[];
 
   console.log("Complete response:", data);
-  console.log("Response payload:", data?.data);
+  console.log("Response payload:", data);
 
   return (
     <Card className="size-full">

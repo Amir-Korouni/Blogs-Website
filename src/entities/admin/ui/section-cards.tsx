@@ -7,8 +7,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/ui/card";
-import { Posts } from "@/shared/Types/general.type";
-import { FileEdit, CheckCircle2, FileText, EyeOff } from "lucide-react";
+import { infiniteResponse, Posts } from "@/shared/Types/general.type";
+import { FileEdit, CheckCircle2, FileText } from "lucide-react";
 
 type sessionType = {
   data: Posts[];

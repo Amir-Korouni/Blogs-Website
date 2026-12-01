@@ -3,7 +3,6 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "sonner";
 import * as z from "zod";
 
 import { Button } from "@/shared/ui/button";
@@ -20,6 +19,8 @@ import { Input } from "@/shared/ui/input";
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useCategoriesControllerUpdateCategory } from "@/shared/api/generated";
+import { notificationManager } from "@/shared/lib/notifications/notifications";
+import { ApiError } from "@/shared/lib/error/api.error";
 
 const formSchema = z.object({
   name: z
@@ -29,7 +30,7 @@ const formSchema = z.object({
 });
 
 type EditCategoryProps = {
-  accessToken: string;
+  accessToken: string | undefined;
   categoryId: number;
   initialName: string;
 };
@@ -52,22 +53,31 @@ export function EditCategory({
   const queryClient = useQueryClient();
   const { mutate: updateCategory, isPending } =
     useCategoriesControllerUpdateCategory({
-      axios: {
+      request: {
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
       },
       mutation: {
         onSuccess: () => {
-          toast.success("Category updated successfully.");
+          notificationManager.success(
+            "Category Updated",
+            "Category successfully Updated.",
+          );
 
           queryClient.invalidateQueries({
             queryKey: ["/categories"],
           });
         },
-        onError: (error) => {
-          console.error(error);
-          toast.error("Failed to update category.");
+        onError: (error: Error) => {
+          const appError = new ApiError(
+            new Error(error.message ?? "Update Category failed."),
+          );
+
+          notificationManager.error(
+            "Update Category Failed",
+            appError.displayMessage,
+          );
         },
       },
     });

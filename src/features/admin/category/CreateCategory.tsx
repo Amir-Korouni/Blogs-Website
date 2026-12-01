@@ -3,7 +3,6 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "sonner";
 import * as z from "zod";
 
 import { Button } from "@/shared/ui/button";
@@ -22,6 +21,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useQueryAuth } from "@/shared/Types/general.type";
 import { redirect } from "next/navigation";
 import { useCategoriesControllerCreateCategory } from "@/shared/api/generated";
+import { notificationManager } from "@/shared/lib/notifications/notifications";
+import { ApiError } from "@/shared/lib/error/api.error";
 
 const formSchema = z.object({
   name: z
@@ -45,21 +46,26 @@ export function CreateCategory({ accessToken }: useQueryAuth) {
     isPending,
     isError,
   } = useCategoriesControllerCreateCategory({
-    axios: {
+    request: {
       headers: { Authorization: `Bearer ${accessToken}` },
     },
     mutation: {
       onSuccess: () => {
-        toast.success("Category create successfully.");
-
+        notificationManager.success(
+          "Category Created",
+          "Category create successfully.",
+        );
         queryClient.invalidateQueries({
           queryKey: ["/categories"],
         });
       },
 
-      onError: (error) => {
-        console.error(error);
-        toast.error("Faild to create category");
+      onError: (error: Error) => {
+        const appError = new ApiError(
+          new Error(error.message ?? "failed to Create Category."),
+        );
+
+        notificationManager.error("Fail", appError.displayMessage);
       },
     },
   });

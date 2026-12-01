@@ -10,8 +10,8 @@ type AdminType = {
   children: React.ReactNode;
 };
 
-export default function AdminLayout({ children }: AdminType) {
-  AuthProtected();
+export default async function AdminLayout({ children }: AdminType) {
+  await AuthProtected();
 
   return (
     <QueryProvider>

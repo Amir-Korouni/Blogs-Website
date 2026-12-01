@@ -68,7 +68,7 @@ export function ProfileInformation({ userId, accessToken }: editUserType) {
   const router = useRouter();
 
   const { mutate: editUsers, isPending } = useUsersControllerUpdateUser({
-    axios: {
+    request: {
       headers: { Authorization: `Bearer ${accessToken}` },
     },
     mutation: {

@@ -9,16 +9,18 @@ import {
 } from "@/shared/ui/card";
 import { useViewControllerGetOverview } from "@/shared/api/generated";
 import { analytics, useQueryAuth } from "@/shared/Types/general.type";
-import { AxiosResponse } from "axios";
 import { TrendingUpIcon } from "lucide-react";
 
 export function OverviewCardAnalytics({
   accessToken: accessToken,
 }: useQueryAuth) {
-  const { data, isLoading, isError, error } = useViewControllerGetOverview<
-    AxiosResponse<analytics>
-  >({
-    axios: {
+  const {
+    data: analytics,
+    isLoading,
+    isError,
+    error,
+  } = useViewControllerGetOverview<analytics>({
+    request: {
       headers: { Authorization: `Bearer ${accessToken}` },
     },
     query: {
@@ -38,12 +40,12 @@ export function OverviewCardAnalytics({
         <CardHeader>
           <CardDescription>Posts</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            {data?.data.totalPosts}
+            {analytics?.totalPosts}
           </CardTitle>
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
           <div className="line-clamp-1 flex gap-2 font-medium">
-            Your Blogs system has a {data?.data.totalPosts} posts that people
+            Your Blogs system has a {analytics?.totalPosts} posts that people
             learn from that.
           </div>
           <div className="text-muted-foreground">
@@ -55,12 +57,12 @@ export function OverviewCardAnalytics({
         <CardHeader>
           <CardDescription>Views</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            {data?.data.totalViews}
+            {analytics?.totalViews}
           </CardTitle>
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
           <div className="line-clamp-1 flex gap-2 font-medium">
-            Your Blogs system has a {data?.data.totalViews} posts that people
+            Your Blogs system has a {analytics?.totalViews} posts that people
             watched.
           </div>
           <div className="text-muted-foreground">

@@ -1,10 +1,11 @@
 import { SectionCards } from "@/entities/admin/ui/section-cards";
 import { DataTable } from "@/widgets/admin/data-table";
 import Pagination from "@/entities/dashboard/ui/PagePagination";
-import { auth } from "@/shared/lib/auth/auth";
 import { redirect } from "next/navigation";
 import AuthProtected from "@/shared/lib/auth/auth-Protected";
 import { postsControllerGetAllPostsForAdmin } from "@/shared/api/generated";
+import axios from "axios";
+import { auth } from "@/shared/lib/auth/auth";
 
 type PageProps = {
   searchParams: Promise<{ page?: string }>;
@@ -20,23 +21,38 @@ const Page = async ({ searchParams }: PageProps) => {
 
   const session = await auth();
 
+  if (session?.error === "RefreshAccessTokenError") {
+    redirect("/signin");
+  }
+
   if (session?.user.role !== "admin") {
     redirect("/");
   }
 
+  console.log("ADMIN AUTH DEBUG:", {
+    role: session?.user.role,
+    hasAccessToken: !!session?.user.accessToken,
+    tokenLength: session?.user.accessToken?.length,
+    sessionError: session?.error,
+  });
+
   let data;
 
+  let totalPages;
   try {
-    const response = await postsControllerGetAllPostsForAdmin({
+    const response = await postsControllerGetAllPostsForAdmin(undefined, {
       headers: {
         Authorization: `Bearer ${session.user.accessToken}`,
       },
     });
+    data = response.items;
 
-    data = response.data;
+    totalPages = Math.ceil(response.total / limit);
   } catch (error) {
-    console.error("Failed to fetch admin posts:", error);
-
+    if (axios.isAxiosError(error)) {
+      console.log("STATUS:", error.response?.status);
+      console.log("DATA:", error.response?.data);
+    }
     return (
       <section className="flex flex-1 items-center justify-center p-6">
         <p className="text-destructive">
@@ -46,8 +62,6 @@ const Page = async ({ searchParams }: PageProps) => {
     );
   }
 
-  console.log(searchParams);
-  console.log(data);
   return (
     <>
       <div className="flex flex-1 flex-col">
@@ -59,10 +73,10 @@ const Page = async ({ searchParams }: PageProps) => {
               <DataTable data={data} accessToken={session?.user.accessToken} />
             </div>
           </div>
-          {/* <Pagination
+          <Pagination
             currentPage={currentPage}
-            totalPages={pages}
-          /> */}
+            totalPages={totalPages}
+          />
         </div>
       </div>
     </>

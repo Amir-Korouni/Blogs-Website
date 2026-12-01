@@ -64,7 +64,7 @@ export function EditPosts({ id }: EditPostsArg) {
     try {
       console.log("Updating data:", data);
 
-      const response = await postsControllerUpdatePost(id, data);
+      const response = await postsControllerUpdatePost(id,data);
 
       console.log("API response:", response);
 

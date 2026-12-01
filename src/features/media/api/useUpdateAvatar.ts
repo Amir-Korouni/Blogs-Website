@@ -1,10 +1,10 @@
-"use client";
-
 import { useMutation } from "@tanstack/react-query";
 import { mediaRepository } from "@/entities/media/api/media.repository";
+import { MediaIdModel } from "@/shared/api/generated/models";
 
 export const useUpdateAvatar = () => {
   return useMutation({
-    mutationFn: mediaRepository.updateAvatar,
+    mutationFn: ({ mediaId, token }: { mediaId: number; token: string }) =>
+      mediaRepository.updateAvatar({ mediaId } as MediaIdModel, token),
   });
 };

@@ -47,7 +47,7 @@ export function EditTags({ tagId }: EditTagsType) {
   const router = useRouter();
 
   const { mutate: editTag, isPending } = useTagControllerUpdateTag({
-    axios: {
+    request: {
       headers: {
         Authorization: `Bearer ${session?.user.accessToken}`,
       },
@@ -117,7 +117,7 @@ export function EditTags({ tagId }: EditTagsType) {
             Reset
           </Button>
           <Button type="submit" form="form-rhf-demo">
-            update tag
+            {isPending ? "Updating" : "Update Tag"}
           </Button>
         </Field>
       </CardFooter>

@@ -15,11 +15,9 @@ export const PostGrid = ({ posts }: postGrid) => {
   }
 
   return (
-    <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))] gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {posts.map((post) => (
-        <div key={post.id} className="min-w-0">
-          <PostCard post={post} />
-        </div>
+        <PostCard key={post.id} post={post} />
       ))}
     </div>
   );

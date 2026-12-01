@@ -21,17 +21,21 @@ import type {
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import axios from "axios";
-import type { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
-
 import type {
   CreatePostModels,
   PostsControllerGetAllPostsForAdminParams,
   PostsControllerGetPostsParams,
   UpdatePostModels,
 } from "../models";
-import { apiClient } from "../../client.service";
-import { PaginatedResponse, Posts } from "@/shared/Types/general.type";
+
+import { customInstance } from "../../custom-instance";
+import {
+  infiniteResponse,
+  PaginatedPost,
+  Posts,
+} from "@/shared/Types/general.type";
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
   query: T,
@@ -57,28 +61,26 @@ const withQueryKey = <T extends object, K>(
  */
 export const postsControllerCreatePost = (
   createPostModels: CreatePostModels,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.post(`/posts`, createPostModels, options);
-};
-
-export const getPostsControllerCreatePostUrl = () => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    {
       url: `/posts`,
-      baseURL: "",
-    });
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: createPostModels,
+      signal,
+    },
+    { ...options },
+  );
 };
 
 export const getPostsControllerCreatePostMutationKey = () =>
   ["postsControllerCreatePost"] as const;
 
 export const getPostsControllerCreatePostMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -87,7 +89,7 @@ export const getPostsControllerCreatePostMutationOptions = <
     PostsControllerCreatePostMutationVariables,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof postsControllerCreatePost>>,
   TError,
@@ -95,13 +97,13 @@ export const getPostsControllerCreatePostMutationOptions = <
   TContext
 > => {
   const mutationKey = getPostsControllerCreatePostMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof postsControllerCreatePost>>,
@@ -109,7 +111,7 @@ export const getPostsControllerCreatePostMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return postsControllerCreatePost(data, axiosOptions);
+    return postsControllerCreatePost(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -119,7 +121,7 @@ export type PostsControllerCreatePostMutationResult = NonNullable<
   Awaited<ReturnType<typeof postsControllerCreatePost>>
 >;
 export type PostsControllerCreatePostMutationBody = CreatePostModels;
-export type PostsControllerCreatePostMutationError = AxiosError<void>;
+export type PostsControllerCreatePostMutationError = void;
 export type PostsControllerCreatePostMutationVariables = {
   data: CreatePostModels;
 };
@@ -127,10 +129,7 @@ export type PostsControllerCreatePostMutationVariables = {
 /**
  * @summary Create a post
  */
-export const usePostsControllerCreatePost = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(
+export const usePostsControllerCreatePost = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof postsControllerCreatePost>>,
@@ -138,7 +137,7 @@ export const usePostsControllerCreatePost = <
       PostsControllerCreatePostMutationVariables,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -158,27 +157,13 @@ export const usePostsControllerCreatePost = <
  */
 export const postsControllerGetPosts = (
   params?: PostsControllerGetPostsParams,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<PaginatedResponse>> => {
-  return apiClient.get(`/posts`, {
-    ...options,
-    params: { ...params, ...options?.params },
-  });
-};
-
-export const getPostsControllerGetPostsUrl = (
-  params?: PostsControllerGetPostsParams,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/posts`,
-      baseURL: "",
-      params,
-    });
+  return customInstance<infiniteResponse>(
+    { url: `/posts`, method: "GET", params, signal },
+    { ...options },
+  );
 };
 
 export const getPostsControllerGetPostsQueryKey = (
@@ -189,7 +174,7 @@ export const getPostsControllerGetPostsQueryKey = (
 
 export const getPostsControllerGetPostsQueryOptions = <
   TData = Awaited<ReturnType<typeof postsControllerGetPosts>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params?: PostsControllerGetPostsParams,
   options?: {
@@ -200,18 +185,17 @@ export const getPostsControllerGetPostsQueryOptions = <
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
 ) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
     queryOptions?.queryKey ?? getPostsControllerGetPostsQueryKey(params);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof postsControllerGetPosts>>
-  > = ({ signal }) =>
-    postsControllerGetPosts(params, { signal, ...axiosOptions });
+  > = ({ signal }) => postsControllerGetPosts(params, requestOptions, signal);
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof postsControllerGetPosts>>,
@@ -223,11 +207,11 @@ export const getPostsControllerGetPostsQueryOptions = <
 export type PostsControllerGetPostsQueryResult = NonNullable<
   Awaited<ReturnType<typeof postsControllerGetPosts>>
 >;
-export type PostsControllerGetPostsQueryError = AxiosError<void>;
+export type PostsControllerGetPostsQueryError = void;
 
 export function usePostsControllerGetPosts<
   TData = Awaited<ReturnType<typeof postsControllerGetPosts>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params: undefined | PostsControllerGetPostsParams,
   options: {
@@ -246,7 +230,7 @@ export function usePostsControllerGetPosts<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -254,7 +238,7 @@ export function usePostsControllerGetPosts<
 };
 export function usePostsControllerGetPosts<
   TData = Awaited<ReturnType<typeof postsControllerGetPosts>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params?: PostsControllerGetPostsParams,
   options?: {
@@ -273,7 +257,7 @@ export function usePostsControllerGetPosts<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -281,7 +265,7 @@ export function usePostsControllerGetPosts<
 };
 export function usePostsControllerGetPosts<
   TData = Awaited<ReturnType<typeof postsControllerGetPosts>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params?: PostsControllerGetPostsParams,
   options?: {
@@ -292,7 +276,7 @@ export function usePostsControllerGetPosts<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -304,7 +288,7 @@ export function usePostsControllerGetPosts<
 
 export function usePostsControllerGetPosts<
   TData = Awaited<ReturnType<typeof postsControllerGetPosts>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params?: PostsControllerGetPostsParams,
   options?: {
@@ -315,7 +299,7 @@ export function usePostsControllerGetPosts<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -337,21 +321,13 @@ export function usePostsControllerGetPosts<
  */
 export const postsControllerGetPost = (
   id: number,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.get(`/posts/${id}`, options);
-};
-
-export const getPostsControllerGetPostUrl = (id: number) => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/posts/${id}`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<Posts>(
+    { url: `/posts/${id}`, method: "GET", signal },
+    { ...options },
+  );
 };
 
 export const getPostsControllerGetPostQueryKey = (id: number) => {
@@ -360,7 +336,7 @@ export const getPostsControllerGetPostQueryKey = (id: number) => {
 
 export const getPostsControllerGetPostQueryOptions = <
   TData = Awaited<ReturnType<typeof postsControllerGetPost>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -371,17 +347,17 @@ export const getPostsControllerGetPostQueryOptions = <
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
 ) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
     queryOptions?.queryKey ?? getPostsControllerGetPostQueryKey(id);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof postsControllerGetPost>>
-  > = ({ signal }) => postsControllerGetPost(id, { signal, ...axiosOptions });
+  > = ({ signal }) => postsControllerGetPost(id, requestOptions, signal);
 
   return {
     queryKey,
@@ -398,11 +374,11 @@ export const getPostsControllerGetPostQueryOptions = <
 export type PostsControllerGetPostQueryResult = NonNullable<
   Awaited<ReturnType<typeof postsControllerGetPost>>
 >;
-export type PostsControllerGetPostQueryError = AxiosError<void>;
+export type PostsControllerGetPostQueryError = void;
 
 export function usePostsControllerGetPost<
   TData = Awaited<ReturnType<typeof postsControllerGetPost>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options: {
@@ -421,7 +397,7 @@ export function usePostsControllerGetPost<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -429,7 +405,7 @@ export function usePostsControllerGetPost<
 };
 export function usePostsControllerGetPost<
   TData = Awaited<ReturnType<typeof postsControllerGetPost>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -448,7 +424,7 @@ export function usePostsControllerGetPost<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -456,7 +432,7 @@ export function usePostsControllerGetPost<
 };
 export function usePostsControllerGetPost<
   TData = Awaited<ReturnType<typeof postsControllerGetPost>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -467,7 +443,7 @@ export function usePostsControllerGetPost<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -479,7 +455,7 @@ export function usePostsControllerGetPost<
 
 export function usePostsControllerGetPost<
   TData = Awaited<ReturnType<typeof postsControllerGetPost>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -490,7 +466,7 @@ export function usePostsControllerGetPost<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -513,28 +489,26 @@ export function usePostsControllerGetPost<
 export const postsControllerUpdatePost = (
   id: number,
   updatePostModels: UpdatePostModels,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.patch(`/posts/${id}`, updatePostModels, options);
-};
-
-export const getPostsControllerUpdatePostUrl = (id: number) => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    {
       url: `/posts/${id}`,
-      baseURL: "",
-    });
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      data: updatePostModels,
+      signal,
+    },
+    { ...options },
+  );
 };
 
 export const getPostsControllerUpdatePostMutationKey = () =>
   ["postsControllerUpdatePost"] as const;
 
 export const getPostsControllerUpdatePostMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -543,7 +517,7 @@ export const getPostsControllerUpdatePostMutationOptions = <
     PostsControllerUpdatePostMutationVariables,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof postsControllerUpdatePost>>,
   TError,
@@ -551,13 +525,13 @@ export const getPostsControllerUpdatePostMutationOptions = <
   TContext
 > => {
   const mutationKey = getPostsControllerUpdatePostMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof postsControllerUpdatePost>>,
@@ -565,7 +539,7 @@ export const getPostsControllerUpdatePostMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return postsControllerUpdatePost(id, data, axiosOptions);
+    return postsControllerUpdatePost(id, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -575,7 +549,7 @@ export type PostsControllerUpdatePostMutationResult = NonNullable<
   Awaited<ReturnType<typeof postsControllerUpdatePost>>
 >;
 export type PostsControllerUpdatePostMutationBody = UpdatePostModels;
-export type PostsControllerUpdatePostMutationError = AxiosError<void>;
+export type PostsControllerUpdatePostMutationError = void;
 export type PostsControllerUpdatePostMutationVariables = {
   id: number;
   data: UpdatePostModels;
@@ -584,10 +558,7 @@ export type PostsControllerUpdatePostMutationVariables = {
 /**
  * @summary Update a post
  */
-export const usePostsControllerUpdatePost = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(
+export const usePostsControllerUpdatePost = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof postsControllerUpdatePost>>,
@@ -595,7 +566,7 @@ export const usePostsControllerUpdatePost = <
       PostsControllerUpdatePostMutationVariables,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -615,28 +586,20 @@ export const usePostsControllerUpdatePost = <
  */
 export const postsControllerDeletePost = (
   id: number,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.delete(`/posts/${id}`, options);
-};
-
-export const getPostsControllerDeletePostUrl = (id: number) => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/posts/${id}`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    { url: `/posts/${id}`, method: "DELETE", signal },
+    { ...options },
+  );
 };
 
 export const getPostsControllerDeletePostMutationKey = () =>
   ["postsControllerDeletePost"] as const;
 
 export const getPostsControllerDeletePostMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -645,7 +608,7 @@ export const getPostsControllerDeletePostMutationOptions = <
     PostsControllerDeletePostMutationVariables,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof postsControllerDeletePost>>,
   TError,
@@ -653,13 +616,13 @@ export const getPostsControllerDeletePostMutationOptions = <
   TContext
 > => {
   const mutationKey = getPostsControllerDeletePostMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof postsControllerDeletePost>>,
@@ -667,7 +630,7 @@ export const getPostsControllerDeletePostMutationOptions = <
   > = (props) => {
     const { id } = props ?? {};
 
-    return postsControllerDeletePost(id, axiosOptions);
+    return postsControllerDeletePost(id, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -677,16 +640,13 @@ export type PostsControllerDeletePostMutationResult = NonNullable<
   Awaited<ReturnType<typeof postsControllerDeletePost>>
 >;
 
-export type PostsControllerDeletePostMutationError = AxiosError<void>;
+export type PostsControllerDeletePostMutationError = void;
 export type PostsControllerDeletePostMutationVariables = { id: number };
 
 /**
  * @summary Delete a post
  */
-export const usePostsControllerDeletePost = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(
+export const usePostsControllerDeletePost = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof postsControllerDeletePost>>,
@@ -694,7 +654,7 @@ export const usePostsControllerDeletePost = <
       PostsControllerDeletePostMutationVariables,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -714,27 +674,13 @@ export const usePostsControllerDeletePost = <
  */
 export const postsControllerGetAllPostsForAdmin = (
   params?: PostsControllerGetAllPostsForAdminParams,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<Posts[]>> => {
-  return apiClient.get(`/posts/admin/all`, {
-    ...options,
-    params: { ...params, ...options?.params },
-  });
-};
-
-export const getPostsControllerGetAllPostsForAdminUrl = (
-  params?: PostsControllerGetAllPostsForAdminParams,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/posts/admin/all`,
-      baseURL: "",
-      params,
-    });
+  return customInstance<PaginatedPost>(
+    { url: `/posts/admin/all`, method: "GET", params, signal },
+    { ...options },
+  );
 };
 
 export const getPostsControllerGetAllPostsForAdminQueryKey = (
@@ -745,7 +691,7 @@ export const getPostsControllerGetAllPostsForAdminQueryKey = (
 
 export const getPostsControllerGetAllPostsForAdminQueryOptions = <
   TData = Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params?: PostsControllerGetAllPostsForAdminParams,
   options?: {
@@ -756,10 +702,10 @@ export const getPostsControllerGetAllPostsForAdminQueryOptions = <
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
 ) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
     queryOptions?.queryKey ??
@@ -768,7 +714,7 @@ export const getPostsControllerGetAllPostsForAdminQueryOptions = <
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>
   > = ({ signal }) =>
-    postsControllerGetAllPostsForAdmin(params, { signal, ...axiosOptions });
+    postsControllerGetAllPostsForAdmin(params, requestOptions, signal);
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>,
@@ -780,11 +726,11 @@ export const getPostsControllerGetAllPostsForAdminQueryOptions = <
 export type PostsControllerGetAllPostsForAdminQueryResult = NonNullable<
   Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>
 >;
-export type PostsControllerGetAllPostsForAdminQueryError = AxiosError<void>;
+export type PostsControllerGetAllPostsForAdminQueryError = void;
 
 export function usePostsControllerGetAllPostsForAdmin<
   TData = Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params: undefined | PostsControllerGetAllPostsForAdminParams,
   options: {
@@ -803,7 +749,7 @@ export function usePostsControllerGetAllPostsForAdmin<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -811,7 +757,7 @@ export function usePostsControllerGetAllPostsForAdmin<
 };
 export function usePostsControllerGetAllPostsForAdmin<
   TData = Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params?: PostsControllerGetAllPostsForAdminParams,
   options?: {
@@ -830,7 +776,7 @@ export function usePostsControllerGetAllPostsForAdmin<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -838,7 +784,7 @@ export function usePostsControllerGetAllPostsForAdmin<
 };
 export function usePostsControllerGetAllPostsForAdmin<
   TData = Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params?: PostsControllerGetAllPostsForAdminParams,
   options?: {
@@ -849,7 +795,7 @@ export function usePostsControllerGetAllPostsForAdmin<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -861,7 +807,7 @@ export function usePostsControllerGetAllPostsForAdmin<
 
 export function usePostsControllerGetAllPostsForAdmin<
   TData = Awaited<ReturnType<typeof postsControllerGetAllPostsForAdmin>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   params?: PostsControllerGetAllPostsForAdminParams,
   options?: {
@@ -872,7 +818,7 @@ export function usePostsControllerGetAllPostsForAdmin<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -897,21 +843,13 @@ export function usePostsControllerGetAllPostsForAdmin<
  */
 export const postsControllerGetPostForAdmin = (
   id: number,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.get(`/posts/admin/${id}`, options);
-};
-
-export const getPostsControllerGetPostForAdminUrl = (id: number) => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/posts/admin/${id}`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    { url: `/posts/admin/${id}`, method: "GET", signal },
+    { ...options },
+  );
 };
 
 export const getPostsControllerGetPostForAdminQueryKey = (id: number) => {
@@ -920,7 +858,7 @@ export const getPostsControllerGetPostForAdminQueryKey = (id: number) => {
 
 export const getPostsControllerGetPostForAdminQueryOptions = <
   TData = Awaited<ReturnType<typeof postsControllerGetPostForAdmin>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -931,10 +869,10 @@ export const getPostsControllerGetPostForAdminQueryOptions = <
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
 ) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
     queryOptions?.queryKey ?? getPostsControllerGetPostForAdminQueryKey(id);
@@ -942,7 +880,7 @@ export const getPostsControllerGetPostForAdminQueryOptions = <
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof postsControllerGetPostForAdmin>>
   > = ({ signal }) =>
-    postsControllerGetPostForAdmin(id, { signal, ...axiosOptions });
+    postsControllerGetPostForAdmin(id, requestOptions, signal);
 
   return {
     queryKey,
@@ -959,11 +897,11 @@ export const getPostsControllerGetPostForAdminQueryOptions = <
 export type PostsControllerGetPostForAdminQueryResult = NonNullable<
   Awaited<ReturnType<typeof postsControllerGetPostForAdmin>>
 >;
-export type PostsControllerGetPostForAdminQueryError = AxiosError<void>;
+export type PostsControllerGetPostForAdminQueryError = void;
 
 export function usePostsControllerGetPostForAdmin<
   TData = Awaited<ReturnType<typeof postsControllerGetPostForAdmin>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options: {
@@ -982,7 +920,7 @@ export function usePostsControllerGetPostForAdmin<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -990,7 +928,7 @@ export function usePostsControllerGetPostForAdmin<
 };
 export function usePostsControllerGetPostForAdmin<
   TData = Awaited<ReturnType<typeof postsControllerGetPostForAdmin>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -1009,7 +947,7 @@ export function usePostsControllerGetPostForAdmin<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1017,7 +955,7 @@ export function usePostsControllerGetPostForAdmin<
 };
 export function usePostsControllerGetPostForAdmin<
   TData = Awaited<ReturnType<typeof postsControllerGetPostForAdmin>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -1028,7 +966,7 @@ export function usePostsControllerGetPostForAdmin<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -1040,7 +978,7 @@ export function usePostsControllerGetPostForAdmin<
 
 export function usePostsControllerGetPostForAdmin<
   TData = Awaited<ReturnType<typeof postsControllerGetPostForAdmin>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -1051,7 +989,7 @@ export function usePostsControllerGetPostForAdmin<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {

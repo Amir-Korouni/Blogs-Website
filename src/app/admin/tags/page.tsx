@@ -10,10 +10,8 @@ const Page = async () => {
   const session = await auth();
 
   try {
-    const response = await tagControllerGetTags({
-      headers: { Authorization: `Bearer ${session?.user.accessToken}` },
-    });
-    data = response.data;
+    const response = await tagControllerGetTags();
+    data = response;
   } catch {
     return (
       <section className="flex flex-1 items-center justify-center p-6">

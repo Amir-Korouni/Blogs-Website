@@ -28,13 +28,12 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { usePostsControllerDeletePost } from "@/shared/api/generated";
-import { AxiosError } from "axios";
 import { ApiError } from "@/shared/lib/error/api.error";
 import { notificationManager } from "@/shared/lib/notifications/notifications";
 
 type PostTableProps = {
   data: Posts[];
-  accessToken: string;
+  accessToken: string | undefined;
 };
 
 export function DataTable({ data: posts, accessToken }: PostTableProps) {
@@ -42,20 +41,27 @@ export function DataTable({ data: posts, accessToken }: PostTableProps) {
   const queryClient = useQueryClient();
 
   const { mutate: deletePost, isPending } = usePostsControllerDeletePost({
-    axios: {
+    request: {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
     },
+
     mutation: {
-      onSuccess: (obj) => {
-        notificationManager.success("Login Successful", obj.status.toString());
+      onSuccess: () => {
+        notificationManager.success(
+          "Post Deleted",
+          "Post successfully deleted.",
+        );
+
         setSelectedPostId(null);
+
         queryClient.invalidateQueries({
           queryKey: ["/posts"],
         });
       },
-      onError: (error: Error | AxiosError) => {
+
+      onError: (error: Error) => {
         const appError = new ApiError(
           new Error(error.message ?? "Delete Post failed."),
         );

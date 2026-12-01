@@ -2,9 +2,9 @@ import NextAuth from "next-auth";
 import { authConfig } from "./auth.config";
 import Credentials from "next-auth/providers/credentials";
 import { loginSchema } from "./auth.schema";
-import { authControllerLogin } from "@/shared/api/generated";
 import type { JWT } from "next-auth/jwt";
 import { apiClient } from "@/shared/api/client.service";
+import axios from "axios";
 
 function getAccessTokenExpiry(accessToken: string): number {
   const [, payload] = accessToken.split(".");
@@ -26,6 +26,15 @@ function getAccessTokenExpiry(accessToken: string): number {
 
 // Refresh Access Token and rotate Refresh Token
 async function refreshAccessToken(token: JWT): Promise<JWT> {
+  console.log("========== REFRESH START ==========");
+
+  console.log({
+    hasRefreshCookie: !!token.refreshCookie,
+    accessTokenExpires: token.accessTokenExpires,
+    now: Date.now(),
+    isExpired: Date.now() >= (token.accessTokenExpires ?? 0),
+  });
+
   try {
     if (!token.refreshCookie) {
       throw new Error("Refresh cookie is missing");
@@ -59,10 +68,21 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
       error: undefined,
     };
   } catch (error) {
-    console.error("Refresh token error:", error);
+    console.log("========== REFRESH FAILED ==========");
+    if (axios.isAxiosError(error)) {
+      console.error("Refresh Axios Error:", {
+        message: error.message,
+        status: error.response?.status,
+        data: error.response?.data,
+        url: error.config?.url,
+      });
+    } else {
+      console.error("Refresh Unknown Error:", error);
+    }
 
     return {
       ...token,
+      accessToken: undefined,
       error: "RefreshAccessTokenError",
     };
   }
@@ -95,7 +115,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const { email, password } = parsedCredentials.data;
 
         try {
-          const response = await authControllerLogin({
+          const response = await await apiClient.post("/auth/login", {
             email,
             password,
           });
@@ -117,6 +137,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             email: user.email,
             name: user.username,
             role: user.role,
+            avatar: user.avatar,
             accessToken,
             refreshCookie,
           };
@@ -132,19 +153,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async jwt({ token, user }) {
       if (user) {
         return {
-          ...token,
-          id: user.id,
-          role: user.role,
-          name: user.name,
-          accessToken: user.accessToken,
-          refreshCookie: user.refreshCookie,
-          accessTokenExpires: getAccessTokenExpiry(user.accessToken),
+            ...token,
+  id: user.id,
+  role: user.role,
+  name: user.name,
+  avatar: user.avatar,
+  accessToken: user.accessToken,
+  refreshCookie: user.refreshCookie,
+  accessTokenExpires: getAccessTokenExpiry(user.accessToken),
         };
       }
 
       if (
-        token.accessTokenExpires &&
-        Date.now() < token.accessTokenExpires - 30_000
+        typeof token.accessTokenExpires === "number" &&
+        Date.now() < token.accessTokenExpires
       ) {
         return token;
       }

@@ -5,41 +5,41 @@
  * API documentation for the blog management system
  * OpenAPI spec version: 1.0
  */
-import type { PostsControllerGetAllPostsForAdminSortBy } from './postsControllerGetAllPostsForAdminSortBy';
-import type { PostsControllerGetAllPostsForAdminSortOrder } from './postsControllerGetAllPostsForAdminSortOrder';
-import type { PostsControllerGetAllPostsForAdminStatus } from './postsControllerGetAllPostsForAdminStatus';
+import type { PostsControllerGetAllPostsForAdminSortBy } from "./postsControllerGetAllPostsForAdminSortBy";
+import type { PostsControllerGetAllPostsForAdminSortOrder } from "./postsControllerGetAllPostsForAdminSortOrder";
+import type { PostsControllerGetAllPostsForAdminStatus } from "./postsControllerGetAllPostsForAdminStatus";
 
 export type PostsControllerGetAllPostsForAdminParams = {
-/**
- * Search posts by title or content
- * @maxLength 100
- */
-search?: string;
-/**
- * Filter posts by category ID
- * @minimum 1
- */
-categoryId?: number;
-/**
- * Filter posts by author ID
- * @minimum 1
- */
-authorId?: number;
-/**
- * Filter posts by publication status
- */
-status?: PostsControllerGetAllPostsForAdminStatus;
-/**
- * Field used to sort posts
- */
-sortBy?: PostsControllerGetAllPostsForAdminSortBy;
-/**
- * Sorting direction
- */
-sortOrder?: PostsControllerGetAllPostsForAdminSortOrder;
-/**
- * Number of posts to skip for infinite scrolling
- * @minimum 0
- */
-skip?: number;
+  /**
+   * Search posts by title or content
+   * @maxLength 100
+   */
+  search?: string;
+  /**
+   * Filter posts by category ID
+   * @minimum 1
+   */
+  categoryId?: number;
+  /**
+   * Filter posts by author ID
+   * @minimum 1
+   */
+  authorId?: number;
+  /**
+   * Filter posts by publication status
+   */
+  status?: PostsControllerGetAllPostsForAdminStatus;
+  /**
+   * Field used to sort posts
+   */
+  sortBy?: PostsControllerGetAllPostsForAdminSortBy;
+  /**
+   * Sorting direction
+   */
+  sortOrder?: PostsControllerGetAllPostsForAdminSortOrder;
+  /**
+   * Number of posts to skip for infinite scrolling
+   * @minimum 0
+   */
+  skip?: number;
 };

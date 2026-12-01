@@ -30,7 +30,7 @@ import { useUsersControllerDeleteUser } from "@/shared/api/generated";
 
 type UserTableProps = {
   users: User[];
-  accessToken: string;
+  accessToken: string | undefined;
 };
 
 export default function DataTableUsers({ users, accessToken }: UserTableProps) {
@@ -38,7 +38,7 @@ export default function DataTableUsers({ users, accessToken }: UserTableProps) {
   const [selectedUserId, setSelectedUserId] = useState<number | null>();
 
   const { mutate: deleteUser, isPending } = useUsersControllerDeleteUser({
-    axios: {
+    request: {
       headers: { Authorization: `Bearer ${accessToken}` },
     },
     mutation: {

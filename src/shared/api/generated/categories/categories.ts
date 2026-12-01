@@ -21,12 +21,12 @@ import type {
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import axios from "axios";
-import type { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
-
 import type { CreateCategoryModels, UpdateCategoryModels } from "../models";
-import { apiClient } from "../../client.service";
-import { Category, Posts } from "@/shared/Types/general.type";
+
+import { customInstance } from "../../custom-instance";
+import { Category } from "@/shared/Types/general.type";
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
   query: T,
@@ -51,21 +51,13 @@ const withQueryKey = <T extends object, K>(
  * @summary Get all categories
  */
 export const categoriesControllerGetCategories = (
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<Category[]>> => {
-  return apiClient.get(`/categories`, options);
-};
-
-export const getCategoriesControllerGetCategoriesUrl = () => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/categories`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<Category[]>(
+    { url: `/categories`, method: "GET", signal },
+    { ...options },
+  );
 };
 
 export const getCategoriesControllerGetCategoriesQueryKey = () => {
@@ -74,7 +66,7 @@ export const getCategoriesControllerGetCategoriesQueryKey = () => {
 
 export const getCategoriesControllerGetCategoriesQueryOptions = <
   TData = Awaited<ReturnType<typeof categoriesControllerGetCategories>>,
-  TError = AxiosError<unknown>,
+  TError = unknown,
 >(options?: {
   query?: Partial<
     UseQueryOptions<
@@ -83,17 +75,16 @@ export const getCategoriesControllerGetCategoriesQueryOptions = <
       TData
     >
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
     queryOptions?.queryKey ?? getCategoriesControllerGetCategoriesQueryKey();
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof categoriesControllerGetCategories>>
-  > = ({ signal }) =>
-    categoriesControllerGetCategories({ signal, ...axiosOptions });
+  > = ({ signal }) => categoriesControllerGetCategories(requestOptions, signal);
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof categoriesControllerGetCategories>>,
@@ -105,11 +96,11 @@ export const getCategoriesControllerGetCategoriesQueryOptions = <
 export type CategoriesControllerGetCategoriesQueryResult = NonNullable<
   Awaited<ReturnType<typeof categoriesControllerGetCategories>>
 >;
-export type CategoriesControllerGetCategoriesQueryError = AxiosError<unknown>;
+export type CategoriesControllerGetCategoriesQueryError = unknown;
 
 export function useCategoriesControllerGetCategories<
   TData = Awaited<ReturnType<typeof categoriesControllerGetCategories>>,
-  TError = AxiosError<unknown>,
+  TError = unknown,
 >(
   options: {
     query: Partial<
@@ -127,7 +118,7 @@ export function useCategoriesControllerGetCategories<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -135,7 +126,7 @@ export function useCategoriesControllerGetCategories<
 };
 export function useCategoriesControllerGetCategories<
   TData = Awaited<ReturnType<typeof categoriesControllerGetCategories>>,
-  TError = AxiosError<unknown>,
+  TError = unknown,
 >(
   options?: {
     query?: Partial<
@@ -153,7 +144,7 @@ export function useCategoriesControllerGetCategories<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -161,7 +152,7 @@ export function useCategoriesControllerGetCategories<
 };
 export function useCategoriesControllerGetCategories<
   TData = Awaited<ReturnType<typeof categoriesControllerGetCategories>>,
-  TError = AxiosError<unknown>,
+  TError = unknown,
 >(
   options?: {
     query?: Partial<
@@ -171,7 +162,7 @@ export function useCategoriesControllerGetCategories<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -183,7 +174,7 @@ export function useCategoriesControllerGetCategories<
 
 export function useCategoriesControllerGetCategories<
   TData = Awaited<ReturnType<typeof categoriesControllerGetCategories>>,
-  TError = AxiosError<unknown>,
+  TError = unknown,
 >(
   options?: {
     query?: Partial<
@@ -193,7 +184,7 @@ export function useCategoriesControllerGetCategories<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -216,28 +207,26 @@ export function useCategoriesControllerGetCategories<
  */
 export const categoriesControllerCreateCategory = (
   createCategoryModels: CreateCategoryModels,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.post(`/categories`, createCategoryModels, options);
-};
-
-export const getCategoriesControllerCreateCategoryUrl = () => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    {
       url: `/categories`,
-      baseURL: "",
-    });
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: createCategoryModels,
+      signal,
+    },
+    { ...options },
+  );
 };
 
 export const getCategoriesControllerCreateCategoryMutationKey = () =>
   ["categoriesControllerCreateCategory"] as const;
 
 export const getCategoriesControllerCreateCategoryMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -246,7 +235,7 @@ export const getCategoriesControllerCreateCategoryMutationOptions = <
     CategoriesControllerCreateCategoryMutationVariables,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof categoriesControllerCreateCategory>>,
   TError,
@@ -254,13 +243,13 @@ export const getCategoriesControllerCreateCategoryMutationOptions = <
   TContext
 > => {
   const mutationKey = getCategoriesControllerCreateCategoryMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof categoriesControllerCreateCategory>>,
@@ -268,7 +257,7 @@ export const getCategoriesControllerCreateCategoryMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return categoriesControllerCreateCategory(data, axiosOptions);
+    return categoriesControllerCreateCategory(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -279,7 +268,7 @@ export type CategoriesControllerCreateCategoryMutationResult = NonNullable<
 >;
 export type CategoriesControllerCreateCategoryMutationBody =
   CreateCategoryModels;
-export type CategoriesControllerCreateCategoryMutationError = AxiosError<void>;
+export type CategoriesControllerCreateCategoryMutationError = void;
 export type CategoriesControllerCreateCategoryMutationVariables = {
   data: CreateCategoryModels;
 };
@@ -288,7 +277,7 @@ export type CategoriesControllerCreateCategoryMutationVariables = {
  * @summary Create a category
  */
 export const useCategoriesControllerCreateCategory = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(
   options?: {
@@ -298,7 +287,7 @@ export const useCategoriesControllerCreateCategory = <
       CategoriesControllerCreateCategoryMutationVariables,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -312,28 +301,19 @@ export const useCategoriesControllerCreateCategory = <
     queryClient,
   );
 };
-
 /**
  * Retrieves a category by its ID.
  * @summary Get category by ID
  */
 export const categoriesControllerGetCategory = (
   id: number,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return axios.get(`/categories/${id}`, options);
-};
-
-export const getCategoriesControllerGetCategoryUrl = (id: number) => {
-  return axios
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/categories/${id}`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    { url: `/categories/${id}`, method: "GET", signal },
+    { ...options },
+  );
 };
 
 export const getCategoriesControllerGetCategoryQueryKey = (id: number) => {
@@ -342,7 +322,7 @@ export const getCategoriesControllerGetCategoryQueryKey = (id: number) => {
 
 export const getCategoriesControllerGetCategoryQueryOptions = <
   TData = Awaited<ReturnType<typeof categoriesControllerGetCategory>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -353,10 +333,10 @@ export const getCategoriesControllerGetCategoryQueryOptions = <
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
 ) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
     queryOptions?.queryKey ?? getCategoriesControllerGetCategoryQueryKey(id);
@@ -364,7 +344,7 @@ export const getCategoriesControllerGetCategoryQueryOptions = <
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof categoriesControllerGetCategory>>
   > = ({ signal }) =>
-    categoriesControllerGetCategory(id, { signal, ...axiosOptions });
+    categoriesControllerGetCategory(id, requestOptions, signal);
 
   return {
     queryKey,
@@ -381,11 +361,11 @@ export const getCategoriesControllerGetCategoryQueryOptions = <
 export type CategoriesControllerGetCategoryQueryResult = NonNullable<
   Awaited<ReturnType<typeof categoriesControllerGetCategory>>
 >;
-export type CategoriesControllerGetCategoryQueryError = AxiosError<void>;
+export type CategoriesControllerGetCategoryQueryError = void;
 
 export function useCategoriesControllerGetCategory<
   TData = Awaited<ReturnType<typeof categoriesControllerGetCategory>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options: {
@@ -404,7 +384,7 @@ export function useCategoriesControllerGetCategory<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -412,7 +392,7 @@ export function useCategoriesControllerGetCategory<
 };
 export function useCategoriesControllerGetCategory<
   TData = Awaited<ReturnType<typeof categoriesControllerGetCategory>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -431,7 +411,7 @@ export function useCategoriesControllerGetCategory<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -439,7 +419,7 @@ export function useCategoriesControllerGetCategory<
 };
 export function useCategoriesControllerGetCategory<
   TData = Awaited<ReturnType<typeof categoriesControllerGetCategory>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -450,7 +430,7 @@ export function useCategoriesControllerGetCategory<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -462,7 +442,7 @@ export function useCategoriesControllerGetCategory<
 
 export function useCategoriesControllerGetCategory<
   TData = Awaited<ReturnType<typeof categoriesControllerGetCategory>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -473,7 +453,7 @@ export function useCategoriesControllerGetCategory<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -499,28 +479,26 @@ export function useCategoriesControllerGetCategory<
 export const categoriesControllerUpdateCategory = (
   id: number,
   updateCategoryModels: UpdateCategoryModels,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.patch(`/categories/${id}`, updateCategoryModels, options);
-};
-
-export const getCategoriesControllerUpdateCategoryUrl = (id: number) => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    {
       url: `/categories/${id}`,
-      baseURL: "",
-    });
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      data: updateCategoryModels,
+      signal,
+    },
+    { ...options },
+  );
 };
 
 export const getCategoriesControllerUpdateCategoryMutationKey = () =>
   ["categoriesControllerUpdateCategory"] as const;
 
 export const getCategoriesControllerUpdateCategoryMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -529,7 +507,7 @@ export const getCategoriesControllerUpdateCategoryMutationOptions = <
     CategoriesControllerUpdateCategoryMutationVariables,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof categoriesControllerUpdateCategory>>,
   TError,
@@ -537,13 +515,13 @@ export const getCategoriesControllerUpdateCategoryMutationOptions = <
   TContext
 > => {
   const mutationKey = getCategoriesControllerUpdateCategoryMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof categoriesControllerUpdateCategory>>,
@@ -551,7 +529,7 @@ export const getCategoriesControllerUpdateCategoryMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return categoriesControllerUpdateCategory(id, data, axiosOptions);
+    return categoriesControllerUpdateCategory(id, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -562,7 +540,7 @@ export type CategoriesControllerUpdateCategoryMutationResult = NonNullable<
 >;
 export type CategoriesControllerUpdateCategoryMutationBody =
   UpdateCategoryModels;
-export type CategoriesControllerUpdateCategoryMutationError = AxiosError<void>;
+export type CategoriesControllerUpdateCategoryMutationError = void;
 export type CategoriesControllerUpdateCategoryMutationVariables = {
   id: number;
   data: UpdateCategoryModels;
@@ -572,7 +550,7 @@ export type CategoriesControllerUpdateCategoryMutationVariables = {
  * @summary Update a category
  */
 export const useCategoriesControllerUpdateCategory = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(
   options?: {
@@ -582,7 +560,7 @@ export const useCategoriesControllerUpdateCategory = <
       CategoriesControllerUpdateCategoryMutationVariables,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -602,28 +580,20 @@ export const useCategoriesControllerUpdateCategory = <
  */
 export const categoriesControllerDeleteCategory = (
   id: number,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.delete(`/categories/${id}`, options);
-};
-
-export const getCategoriesControllerDeleteCategoryUrl = (id: number) => {
-  return axios
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/categories/${id}`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    { url: `/categories/${id}`, method: "DELETE", signal },
+    { ...options },
+  );
 };
 
 export const getCategoriesControllerDeleteCategoryMutationKey = () =>
   ["categoriesControllerDeleteCategory"] as const;
 
 export const getCategoriesControllerDeleteCategoryMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -632,7 +602,7 @@ export const getCategoriesControllerDeleteCategoryMutationOptions = <
     CategoriesControllerDeleteCategoryMutationVariables,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof categoriesControllerDeleteCategory>>,
   TError,
@@ -640,13 +610,13 @@ export const getCategoriesControllerDeleteCategoryMutationOptions = <
   TContext
 > => {
   const mutationKey = getCategoriesControllerDeleteCategoryMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof categoriesControllerDeleteCategory>>,
@@ -654,7 +624,7 @@ export const getCategoriesControllerDeleteCategoryMutationOptions = <
   > = (props) => {
     const { id } = props ?? {};
 
-    return categoriesControllerDeleteCategory(id, axiosOptions);
+    return categoriesControllerDeleteCategory(id, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -664,7 +634,7 @@ export type CategoriesControllerDeleteCategoryMutationResult = NonNullable<
   Awaited<ReturnType<typeof categoriesControllerDeleteCategory>>
 >;
 
-export type CategoriesControllerDeleteCategoryMutationError = AxiosError<void>;
+export type CategoriesControllerDeleteCategoryMutationError = void;
 export type CategoriesControllerDeleteCategoryMutationVariables = {
   id: number;
 };
@@ -673,7 +643,7 @@ export type CategoriesControllerDeleteCategoryMutationVariables = {
  * @summary Delete a category
  */
 export const useCategoriesControllerDeleteCategory = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(
   options?: {
@@ -683,7 +653,7 @@ export const useCategoriesControllerDeleteCategory = <
       CategoriesControllerDeleteCategoryMutationVariables,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<

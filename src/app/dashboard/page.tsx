@@ -35,7 +35,7 @@ const Page = async () => {
     headers: { Authorization: `Bearer ${session?.user.accessToken}` },
   });
 
-  const id = userInfo.data.id;
+  const id = userInfo.id;
 
   const usersPost = await postsControllerGetPosts(
     {
@@ -45,12 +45,13 @@ const Page = async () => {
       headers: { Authorization: `Bearer ${session?.user.accessToken}` },
     },
   );
-  console.log(usersPost);
   
+  console.log("User profile:", userInfo);
+  console.log("Avatar:", userInfo.avatar);
 
   return (
     <main className="w-full min-w-0  min-h-screen ">
-      <DashboardHeader user={userInfo.data.username} />
+      <DashboardHeader user={userInfo.username} />
 
       <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
@@ -64,7 +65,7 @@ const Page = async () => {
 
               <CardContent>
                 <div className="flex flex-col sm:flex-row items-center sm:items-center gap-5">
-                  <AvatarUpload />
+                  <AvatarUpload avatar={userInfo.avatar} />
 
                   <div className="flex flex-col gap-5 w-full min-w-0 text-center sm:text-left">
                     <div>
@@ -73,7 +74,7 @@ const Page = async () => {
                       </label>
 
                       <h2 className="text-lg sm:text-xl font-semibold break-words">
-                        {userInfo.data.username}
+                        {userInfo.username}
                       </h2>
                     </div>
 
@@ -83,7 +84,7 @@ const Page = async () => {
                       </label>
 
                       <h2 className="text-base sm:text-lg font-medium break-all">
-                        {userInfo.data.email}
+                        {userInfo.email}
                       </h2>
                     </div>
 
@@ -104,7 +105,7 @@ const Page = async () => {
                   up to date.
                 </p>
                 <EditDialog
-                  userId={userInfo.data.id}
+                  userId={userInfo.id}
                   accessToken={session.user.accessToken}
                 />
               </CardFooter>
@@ -168,13 +169,13 @@ const Page = async () => {
           <p className="text-sm sm:text-base text-muted-foreground">
             Discover whats new on DEVLOG.
             <br />
-            {userInfo.data.username} write a {usersPost.data.items.length} posts and
-            other people see that.
+            {userInfo.username} write a {usersPost.items.length} posts and other
+            people see that.
           </p>
 
           <div className="w-full min-w-0">
             <Suspense fallback={<Loading />}>
-              <PostGrid posts={usersPost.data.items} />
+              <PostGrid posts={usersPost.items} />
             </Suspense>
           </div>
         </div>

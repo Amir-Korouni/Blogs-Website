@@ -1,11 +1,11 @@
 import PostCard from "@/entities/post/ui/PostCard";
 import { Button } from "@/shared/ui/button";
 import { navLinks } from "@/shared/config/navigation.config";
-import { PaginatedResponse } from "@/shared/Types/general.type";
+import { infiniteResponse, Posts } from "@/shared/Types/general.type";
 import Link from "next/link";
 
 type LatestSectionProps = {
-  posts: PaginatedResponse;
+  posts: Posts[];
 };
 
 const LatestSection = ({ posts }: LatestSectionProps) => {
@@ -28,7 +28,7 @@ const LatestSection = ({ posts }: LatestSectionProps) => {
           </p>
         </div>
 
-        {posts.items.length > 0 ? (
+        {posts.length > 0 ? (
           <div
             className="
               grid
@@ -41,7 +41,7 @@ const LatestSection = ({ posts }: LatestSectionProps) => {
               lg:gap-6
             "
           >
-            {posts.items.map((post) => (
+            {posts.map((post) => (
               <div
                 key={post.id}
                 className="

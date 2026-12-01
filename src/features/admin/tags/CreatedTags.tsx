@@ -42,7 +42,7 @@ export function CreatedTags() {
   const queryClient = useQueryClient();
 
   const { mutate: createCategory, isPending } = useTagControllerCreateTag({
-    axios: {
+    request: {
       headers: {
         Authorization: `Bearer ${session?.user.accessToken}`,
       },
@@ -103,7 +103,7 @@ export function CreatedTags() {
             Reset
           </Button>
           <Button type="submit" form="form-rhf-demo">
-            update tag
+            {isPending ? "Updating..." : "Update Tag"}
           </Button>
         </Field>
       </CardFooter>

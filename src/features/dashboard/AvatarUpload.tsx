@@ -5,13 +5,21 @@ import { Camera } from "lucide-react";
 import { useRef, useState } from "react";
 import { useUploadMedia } from "../media/api/useUploadMedia";
 import { useSession } from "next-auth/react";
+import { useUpdateAvatar } from "../media/api/useUpdateAvatar";
+import Image from "next/image";
+import { getMediaAccessUrl } from "@/entities/media/lib/getMediaAccessUrl";
 
-const AvatarUpload = () => {
+type AvatarUploadProps = {
+  avatar: { id: number } | null;
+};
+
+const AvatarUpload = ({ avatar }: AvatarUploadProps) => {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const {data:session} = useSession()
+  const { data: session } = useSession();
   // Call the hook at component level
   const { mutateAsync: uploadMedia, isPending } = useUploadMedia();
+  const { mutateAsync: updateMedia } = useUpdateAvatar();
 
   const handleAvatarChange = async (
     event: React.ChangeEvent<HTMLInputElement>,
@@ -19,23 +27,39 @@ const AvatarUpload = () => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    // try {
-    //   setAvatarPreview(URL.createObjectURL(file));
+    try {
+      if (!session?.user.accessToken) {
+        throw new Error("Access token is unavailable");
+      }
 
-    //   await uploadMedia({ file })
-    //   } catch (error) {
-    //   console.error("Avatar upload failed:", error);
-    // }
+      const response = await uploadMedia({
+        file,
+        token: session.user.accessToken,
+      });
+
+      await updateMedia({
+        mediaId: response.data.id,
+        token: session.user.accessToken,
+      });
+
+      setAvatarPreview(URL.createObjectURL(file));
+    } catch (error) {
+      console.error("Avatar update failed:", error);
+    }
   };
 
   return (
     <div className="shrink-0 flex flex-col items-center gap-2">
       <div className="relative group">
-        <img
-          src={avatarPreview ?? "https://avatar.vercel.sh/shadcn1"}
+        <Image
+          src={
+            avatarPreview ??
+            (avatar ? getMediaAccessUrl(avatar.id) : "/default-avatar.png")
+          }
           alt="Avatar"
           width={120}
           height={120}
+          unoptimized
           className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-2 border-border"
         />
 

@@ -11,18 +11,17 @@ import {
 } from "@/shared/ui/table";
 import { useViewControllerGetPopularPosts } from "@/shared/api/generated";
 import { analytics, useQueryAuth } from "@/shared/Types/general.type";
-import { AxiosResponse } from "axios";
 
 export function TopPostsTable({ accessToken }: useQueryAuth) {
   const startDate = "2026-11-19";
   const endDate = "2026-12-29";
 
   const { data, isLoading, isError, error } = useViewControllerGetPopularPosts<
-    AxiosResponse<analytics[]>
+    analytics[]
   >(
     { startDate, endDate },
     {
-      axios: {
+      request: {
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
@@ -54,7 +53,7 @@ export function TopPostsTable({ accessToken }: useQueryAuth) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {data?.data.map((post) => (
+        {data?.map((post) => (
           <TableRow key={post.postId} className="text-center">
             <TableCell className="font-medium">{post.title}</TableCell>
             <TableCell>{post.postId}</TableCell>

@@ -23,14 +23,15 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "../../../shared/ui/alert-dialog";
-import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTagControllerDeleteTag } from "@/shared/api/generated";
+import { notificationManager } from "@/shared/lib/notifications/notifications";
+import { ApiError } from "@/shared/lib/error/api.error";
 
 type TagsTableProps = {
   tag: Tag[];
-  accessToken: string;
+  accessToken: string | undefined;
 };
 
 export function DataTableTags({ tag, accessToken }: TagsTableProps) {
@@ -38,7 +39,7 @@ export function DataTableTags({ tag, accessToken }: TagsTableProps) {
   const queryClient = useQueryClient();
 
   const { mutate: deleteTag, isPending } = useTagControllerDeleteTag({
-    axios: {
+    request: {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
@@ -46,16 +47,22 @@ export function DataTableTags({ tag, accessToken }: TagsTableProps) {
 
     mutation: {
       onSuccess: () => {
-        toast.success("Delete Tag was successfully");
+        notificationManager.success("Tag Deleted", "Tag successfully deleted.");
 
         setSelectedPostId(null);
         queryClient.invalidateQueries({
           queryKey: ["/tags"],
         });
       },
-      onError: (error) => {
-        console.error("Failed to delete tag:", error);
-        toast.error(error.message);
+      onError: (error: Error) => {
+        const appError = new ApiError(
+          new Error(error.message ?? "Delete Tag failed."),
+        );
+
+        notificationManager.error(
+          "Delete Tag Failed",
+          appError.displayMessage,
+        );
       },
     },
   });

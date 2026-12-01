@@ -21,12 +21,12 @@ import type {
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import axios from "axios";
-import type { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
-
 import type { UpdateUserModels } from "../models";
-import { apiClient } from "../../client.service";
-import { User } from "@/shared/Types/general.type";
+
+import { customInstance } from "../../custom-instance";
+import { PaginatedUser, User } from "@/shared/Types/general.type";
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
   query: T,
@@ -51,21 +51,13 @@ const withQueryKey = <T extends object, K>(
  * @summary Get all users
  */
 export const usersControllerGetUsers = (
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<User[]>> => {
-  return apiClient.get(`/users`, options);
-};
-
-export const getUsersControllerGetUsersUrl = () => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/users`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<User[]>(
+    { url: `/users`, method: "GET", signal },
+    { ...options },
+  );
 };
 
 export const getUsersControllerGetUsersQueryKey = () => {
@@ -74,7 +66,7 @@ export const getUsersControllerGetUsersQueryKey = () => {
 
 export const getUsersControllerGetUsersQueryOptions = <
   TData = Awaited<ReturnType<typeof usersControllerGetUsers>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(options?: {
   query?: Partial<
     UseQueryOptions<
@@ -83,16 +75,16 @@ export const getUsersControllerGetUsersQueryOptions = <
       TData
     >
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
     queryOptions?.queryKey ?? getUsersControllerGetUsersQueryKey();
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof usersControllerGetUsers>>
-  > = ({ signal }) => usersControllerGetUsers({ signal, ...axiosOptions });
+  > = ({ signal }) => usersControllerGetUsers(requestOptions, signal);
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof usersControllerGetUsers>>,
@@ -104,11 +96,11 @@ export const getUsersControllerGetUsersQueryOptions = <
 export type UsersControllerGetUsersQueryResult = NonNullable<
   Awaited<ReturnType<typeof usersControllerGetUsers>>
 >;
-export type UsersControllerGetUsersQueryError = AxiosError<void>;
+export type UsersControllerGetUsersQueryError = void;
 
 export function useUsersControllerGetUsers<
   TData = Awaited<ReturnType<typeof usersControllerGetUsers>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   options: {
     query: Partial<
@@ -126,7 +118,7 @@ export function useUsersControllerGetUsers<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -134,7 +126,7 @@ export function useUsersControllerGetUsers<
 };
 export function useUsersControllerGetUsers<
   TData = Awaited<ReturnType<typeof usersControllerGetUsers>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   options?: {
     query?: Partial<
@@ -152,7 +144,7 @@ export function useUsersControllerGetUsers<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -160,7 +152,7 @@ export function useUsersControllerGetUsers<
 };
 export function useUsersControllerGetUsers<
   TData = Awaited<ReturnType<typeof usersControllerGetUsers>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   options?: {
     query?: Partial<
@@ -170,7 +162,7 @@ export function useUsersControllerGetUsers<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -182,7 +174,7 @@ export function useUsersControllerGetUsers<
 
 export function useUsersControllerGetUsers<
   TData = Awaited<ReturnType<typeof usersControllerGetUsers>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   options?: {
     query?: Partial<
@@ -192,7 +184,7 @@ export function useUsersControllerGetUsers<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -213,21 +205,13 @@ export function useUsersControllerGetUsers<
  * @summary Get my profile
  */
 export const usersControllerGetMyProfile = (
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<User>> => {
-  return apiClient.get(`/users/me`, options);
-};
-
-export const getUsersControllerGetMyProfileUrl = () => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/users/me`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<User>(
+    { url: `/users/me`, method: "GET", signal },
+    { ...options },
+  );
 };
 
 export const getUsersControllerGetMyProfileQueryKey = () => {
@@ -236,7 +220,7 @@ export const getUsersControllerGetMyProfileQueryKey = () => {
 
 export const getUsersControllerGetMyProfileQueryOptions = <
   TData = Awaited<ReturnType<typeof usersControllerGetMyProfile>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(options?: {
   query?: Partial<
     UseQueryOptions<
@@ -245,16 +229,16 @@ export const getUsersControllerGetMyProfileQueryOptions = <
       TData
     >
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
     queryOptions?.queryKey ?? getUsersControllerGetMyProfileQueryKey();
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof usersControllerGetMyProfile>>
-  > = ({ signal }) => usersControllerGetMyProfile({ signal, ...axiosOptions });
+  > = ({ signal }) => usersControllerGetMyProfile(requestOptions, signal);
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof usersControllerGetMyProfile>>,
@@ -266,11 +250,11 @@ export const getUsersControllerGetMyProfileQueryOptions = <
 export type UsersControllerGetMyProfileQueryResult = NonNullable<
   Awaited<ReturnType<typeof usersControllerGetMyProfile>>
 >;
-export type UsersControllerGetMyProfileQueryError = AxiosError<void>;
+export type UsersControllerGetMyProfileQueryError = void;
 
 export function useUsersControllerGetMyProfile<
   TData = Awaited<ReturnType<typeof usersControllerGetMyProfile>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   options: {
     query: Partial<
@@ -288,7 +272,7 @@ export function useUsersControllerGetMyProfile<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -296,7 +280,7 @@ export function useUsersControllerGetMyProfile<
 };
 export function useUsersControllerGetMyProfile<
   TData = Awaited<ReturnType<typeof usersControllerGetMyProfile>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   options?: {
     query?: Partial<
@@ -314,7 +298,7 @@ export function useUsersControllerGetMyProfile<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -322,7 +306,7 @@ export function useUsersControllerGetMyProfile<
 };
 export function useUsersControllerGetMyProfile<
   TData = Awaited<ReturnType<typeof usersControllerGetMyProfile>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   options?: {
     query?: Partial<
@@ -332,7 +316,7 @@ export function useUsersControllerGetMyProfile<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -344,7 +328,7 @@ export function useUsersControllerGetMyProfile<
 
 export function useUsersControllerGetMyProfile<
   TData = Awaited<ReturnType<typeof usersControllerGetMyProfile>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   options?: {
     query?: Partial<
@@ -354,7 +338,7 @@ export function useUsersControllerGetMyProfile<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -376,28 +360,26 @@ export function useUsersControllerGetMyProfile<
  */
 export const usersControllerUpdateMyProfile = (
   updateUserModels: UpdateUserModels,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return axios.patch(`/users/me`, updateUserModels, options);
-};
-
-export const getUsersControllerUpdateMyProfileUrl = () => {
-  return axios
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    {
       url: `/users/me`,
-      baseURL: "",
-    });
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      data: updateUserModels,
+      signal,
+    },
+    { ...options },
+  );
 };
 
 export const getUsersControllerUpdateMyProfileMutationKey = () =>
   ["usersControllerUpdateMyProfile"] as const;
 
 export const getUsersControllerUpdateMyProfileMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -406,7 +388,7 @@ export const getUsersControllerUpdateMyProfileMutationOptions = <
     UsersControllerUpdateMyProfileMutationVariables,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof usersControllerUpdateMyProfile>>,
   TError,
@@ -414,13 +396,13 @@ export const getUsersControllerUpdateMyProfileMutationOptions = <
   TContext
 > => {
   const mutationKey = getUsersControllerUpdateMyProfileMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof usersControllerUpdateMyProfile>>,
@@ -428,7 +410,7 @@ export const getUsersControllerUpdateMyProfileMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return usersControllerUpdateMyProfile(data, axiosOptions);
+    return usersControllerUpdateMyProfile(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -438,7 +420,7 @@ export type UsersControllerUpdateMyProfileMutationResult = NonNullable<
   Awaited<ReturnType<typeof usersControllerUpdateMyProfile>>
 >;
 export type UsersControllerUpdateMyProfileMutationBody = UpdateUserModels;
-export type UsersControllerUpdateMyProfileMutationError = AxiosError<void>;
+export type UsersControllerUpdateMyProfileMutationError = void;
 export type UsersControllerUpdateMyProfileMutationVariables = {
   data: UpdateUserModels;
 };
@@ -447,7 +429,7 @@ export type UsersControllerUpdateMyProfileMutationVariables = {
  * @summary Update my profile
  */
 export const useUsersControllerUpdateMyProfile = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(
   options?: {
@@ -457,7 +439,7 @@ export const useUsersControllerUpdateMyProfile = <
       UsersControllerUpdateMyProfileMutationVariables,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -477,21 +459,13 @@ export const useUsersControllerUpdateMyProfile = <
  */
 export const usersControllerGetUser = (
   id: number,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return axios.get(`/users/${id}`, options);
-};
-
-export const getUsersControllerGetUserUrl = (id: number) => {
-  return axios
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/users/${id}`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    { url: `/users/${id}`, method: "GET", signal },
+    { ...options },
+  );
 };
 
 export const getUsersControllerGetUserQueryKey = (id: number) => {
@@ -500,7 +474,7 @@ export const getUsersControllerGetUserQueryKey = (id: number) => {
 
 export const getUsersControllerGetUserQueryOptions = <
   TData = Awaited<ReturnType<typeof usersControllerGetUser>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -511,17 +485,17 @@ export const getUsersControllerGetUserQueryOptions = <
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
 ) => {
-  const { query: queryOptions, axios: axiosOptions } = options ?? {};
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
     queryOptions?.queryKey ?? getUsersControllerGetUserQueryKey(id);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof usersControllerGetUser>>
-  > = ({ signal }) => usersControllerGetUser(id, { signal, ...axiosOptions });
+  > = ({ signal }) => usersControllerGetUser(id, requestOptions, signal);
 
   return {
     queryKey,
@@ -538,11 +512,11 @@ export const getUsersControllerGetUserQueryOptions = <
 export type UsersControllerGetUserQueryResult = NonNullable<
   Awaited<ReturnType<typeof usersControllerGetUser>>
 >;
-export type UsersControllerGetUserQueryError = AxiosError<void>;
+export type UsersControllerGetUserQueryError = void;
 
 export function useUsersControllerGetUser<
   TData = Awaited<ReturnType<typeof usersControllerGetUser>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options: {
@@ -561,7 +535,7 @@ export function useUsersControllerGetUser<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
@@ -569,7 +543,7 @@ export function useUsersControllerGetUser<
 };
 export function useUsersControllerGetUser<
   TData = Awaited<ReturnType<typeof usersControllerGetUser>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -588,7 +562,7 @@ export function useUsersControllerGetUser<
         >,
         "initialData"
       >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -596,7 +570,7 @@ export function useUsersControllerGetUser<
 };
 export function useUsersControllerGetUser<
   TData = Awaited<ReturnType<typeof usersControllerGetUser>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -607,7 +581,7 @@ export function useUsersControllerGetUser<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -619,7 +593,7 @@ export function useUsersControllerGetUser<
 
 export function useUsersControllerGetUser<
   TData = Awaited<ReturnType<typeof usersControllerGetUser>>,
-  TError = AxiosError<void>,
+  TError = void,
 >(
   id: number,
   options?: {
@@ -630,7 +604,7 @@ export function useUsersControllerGetUser<
         TData
       >
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
@@ -653,28 +627,26 @@ export function useUsersControllerGetUser<
 export const usersControllerUpdateUser = (
   id: number,
   updateUserModels: UpdateUserModels,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.patch(`/users/${id}`, updateUserModels, options);
-};
-
-export const getUsersControllerUpdateUserUrl = (id: number) => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    {
       url: `/users/${id}`,
-      baseURL: "",
-    });
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      data: updateUserModels,
+      signal,
+    },
+    { ...options },
+  );
 };
 
 export const getUsersControllerUpdateUserMutationKey = () =>
   ["usersControllerUpdateUser"] as const;
 
 export const getUsersControllerUpdateUserMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -683,7 +655,7 @@ export const getUsersControllerUpdateUserMutationOptions = <
     UsersControllerUpdateUserMutationVariables,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof usersControllerUpdateUser>>,
   TError,
@@ -691,13 +663,13 @@ export const getUsersControllerUpdateUserMutationOptions = <
   TContext
 > => {
   const mutationKey = getUsersControllerUpdateUserMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof usersControllerUpdateUser>>,
@@ -705,7 +677,7 @@ export const getUsersControllerUpdateUserMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return usersControllerUpdateUser(id, data, axiosOptions);
+    return usersControllerUpdateUser(id, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -715,7 +687,7 @@ export type UsersControllerUpdateUserMutationResult = NonNullable<
   Awaited<ReturnType<typeof usersControllerUpdateUser>>
 >;
 export type UsersControllerUpdateUserMutationBody = UpdateUserModels;
-export type UsersControllerUpdateUserMutationError = AxiosError<void>;
+export type UsersControllerUpdateUserMutationError = void;
 export type UsersControllerUpdateUserMutationVariables = {
   id: number;
   data: UpdateUserModels;
@@ -724,10 +696,7 @@ export type UsersControllerUpdateUserMutationVariables = {
 /**
  * @summary Update user
  */
-export const useUsersControllerUpdateUser = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(
+export const useUsersControllerUpdateUser = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof usersControllerUpdateUser>>,
@@ -735,7 +704,7 @@ export const useUsersControllerUpdateUser = <
       UsersControllerUpdateUserMutationVariables,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
@@ -755,28 +724,20 @@ export const useUsersControllerUpdateUser = <
  */
 export const usersControllerDeleteUser = (
   id: number,
-  options?: AxiosRequestConfig,
-): Promise<AxiosResponse<void>> => {
-  return apiClient.delete(`/users/${id}`, options);
-};
-
-export const getUsersControllerDeleteUserUrl = (id: number) => {
-  return apiClient
-    .create({
-      baseURL: "",
-      params: null,
-    })
-    .getUri({
-      url: `/users/${id}`,
-      baseURL: "",
-    });
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>(
+    { url: `/users/${id}`, method: "DELETE", signal },
+    { ...options },
+  );
 };
 
 export const getUsersControllerDeleteUserMutationKey = () =>
   ["usersControllerDeleteUser"] as const;
 
 export const getUsersControllerDeleteUserMutationOptions = <
-  TError = AxiosError<void>,
+  TError = void,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -785,7 +746,7 @@ export const getUsersControllerDeleteUserMutationOptions = <
     UsersControllerDeleteUserMutationVariables,
     TContext
   >;
-  axios?: AxiosRequestConfig;
+  request?: SecondParameter<typeof customInstance>;
 }): UseMutationOptions<
   Awaited<ReturnType<typeof usersControllerDeleteUser>>,
   TError,
@@ -793,13 +754,13 @@ export const getUsersControllerDeleteUserMutationOptions = <
   TContext
 > => {
   const mutationKey = getUsersControllerDeleteUserMutationKey();
-  const { mutation: mutationOptions, axios: axiosOptions } = options
+  const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
       options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, axios: undefined };
+    : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof usersControllerDeleteUser>>,
@@ -807,7 +768,7 @@ export const getUsersControllerDeleteUserMutationOptions = <
   > = (props) => {
     const { id } = props ?? {};
 
-    return usersControllerDeleteUser(id, axiosOptions);
+    return usersControllerDeleteUser(id, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -817,16 +778,13 @@ export type UsersControllerDeleteUserMutationResult = NonNullable<
   Awaited<ReturnType<typeof usersControllerDeleteUser>>
 >;
 
-export type UsersControllerDeleteUserMutationError = AxiosError<void>;
+export type UsersControllerDeleteUserMutationError = void;
 export type UsersControllerDeleteUserMutationVariables = { id: number };
 
 /**
  * @summary Delete user
  */
-export const useUsersControllerDeleteUser = <
-  TError = AxiosError<void>,
-  TContext = unknown,
->(
+export const useUsersControllerDeleteUser = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof usersControllerDeleteUser>>,
@@ -834,7 +792,7 @@ export const useUsersControllerDeleteUser = <
       UsersControllerDeleteUserMutationVariables,
       TContext
     >;
-    axios?: AxiosRequestConfig;
+    request?: SecondParameter<typeof customInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<

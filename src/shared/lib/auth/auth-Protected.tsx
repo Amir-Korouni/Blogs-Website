@@ -7,15 +7,14 @@ import { auth } from "./auth";
  */
 const AuthProtected = async () => {
   const session = await auth();
-  
+
   if (!session?.user) {
     redirect("/signin");
   }
 
-  if (!session.user.accessToken) {
-    redirect("/");
+  if (!session.user.accessToken || session.error) {
+    redirect("/signin");
   }
-
 };
 
 export default AuthProtected;

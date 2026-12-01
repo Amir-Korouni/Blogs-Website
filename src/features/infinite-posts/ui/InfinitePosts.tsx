@@ -12,14 +12,20 @@ export default function InfinitePosts() {
 
   const search = searchParams.get("query") ?? undefined;
   const categoryValue = searchParams.get("category");
+  const authorValue = searchParams.get("authorId");
 
   const parsedCategoryId = Number(categoryValue);
+  const paresedAuthorId = Number(authorValue);
 
   const categoryId =
     categoryValue && Number.isInteger(parsedCategoryId) && parsedCategoryId > 0
       ? parsedCategoryId
       : undefined;
 
+  const authorId =
+    authorValue && Number.isInteger(paresedAuthorId) && paresedAuthorId > 0
+      ? paresedAuthorId
+      : undefined;
   const {
     data,
     isPending,
@@ -31,9 +37,10 @@ export default function InfinitePosts() {
   } = useInfinitePosts({
     search,
     categoryId,
+    authorId,
   });
 
-  const posts = data?.pages.flatMap((page) => page.data.items) ?? [];
+  const posts = data?.pages.flatMap((page) => page.items) ?? [];
 
   const loadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
