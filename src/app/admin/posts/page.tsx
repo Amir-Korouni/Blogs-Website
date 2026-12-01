@@ -18,7 +18,7 @@ type PageProps = {
 };
 
 const Page = async ({ searchParams }: PageProps) => {
-  const { page, query, category, status } = await searchParams;
+  const { page, query, status } = await searchParams;
 
   const limit = 4;
   const currentPage = Math.max(1, Number(page) || 1);

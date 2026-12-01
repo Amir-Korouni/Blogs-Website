@@ -45,7 +45,7 @@ const Page = async () => {
       headers: { Authorization: `Bearer ${session?.user.accessToken}` },
     },
   );
-  
+
   console.log("User profile:", userInfo);
   console.log("Avatar:", userInfo.avatar);
 
