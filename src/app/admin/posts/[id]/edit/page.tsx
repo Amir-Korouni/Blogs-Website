@@ -1,4 +1,4 @@
-import { EditPosts } from "@/features/public/EditForm";
+import { EditPosts } from "@/features/admin/posts/EditForm";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

@@ -42,4 +42,6 @@ export type PostsControllerGetAllPostsForAdminParams = {
    * @minimum 0
    */
   skip?: number;
+
+  limit?: number;
 };

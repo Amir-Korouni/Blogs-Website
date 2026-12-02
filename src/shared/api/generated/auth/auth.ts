@@ -21,7 +21,6 @@ import type {
 
 import { customInstance } from "../../custom-instance";
 import { LoginResponse } from "@/features/auth/types/auth-response.type";
-import { Signup } from "@/shared/Types/general.type";
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -34,7 +33,7 @@ export const authControllerRegister = (
   options?: SecondParameter<typeof customInstance>,
   signal?: AbortSignal,
 ) => {
-  return customInstance<Signup>(
+  return customInstance<void>(
     {
       url: `/auth/register`,
       method: "POST",

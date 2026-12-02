@@ -29,11 +29,7 @@ import type {
 } from "../models";
 
 import { customInstance } from "../../custom-instance";
-import {
-  infiniteResponse,
-  PaginatedPost,
-  Posts,
-} from "@/shared/Types/general.type";
+import { infiniteResponse, PaginatedPost, Posts } from "@/shared/Types/general.type";
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 

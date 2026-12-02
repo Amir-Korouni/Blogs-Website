@@ -10,10 +10,14 @@ import Image from "next/image";
 import { getMediaAccessUrl } from "@/entities/media/lib/getMediaAccessUrl";
 
 type AvatarUploadProps = {
-  avatar: { id: number } | null;
+  avatarMedia: {
+    id: number;
+    filename?: string;
+    path?: string;
+  } | null;
 };
 
-const AvatarUpload = ({ avatar }: AvatarUploadProps) => {
+const AvatarUpload = ({ avatarMedia }: AvatarUploadProps) => {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { data: session } = useSession();
@@ -54,7 +58,7 @@ const AvatarUpload = ({ avatar }: AvatarUploadProps) => {
         <Image
           src={
             avatarPreview ??
-            (avatar ? getMediaAccessUrl(avatar.id) : "/default-avatar.png")
+            (avatarMedia ? getMediaAccessUrl(avatarMedia.id) : "/default-avatar.png")
           }
           alt="Avatar"
           width={120}

@@ -1,4 +1,4 @@
-import EditorClient from "@/features/admin/posts/EditorClient.tsx";
+import { CreatePostsAdmin } from "@/features/admin/posts/CreatePost.admin";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ const Page = async () => {
             <h2 className="text-[clamp(1.4rem,4vw,2.4rem)]">Create Posts</h2>
           </div>
           <div>
-            <EditorClient />
+            <CreatePostsAdmin />
           </div>
         </div>
       </div>

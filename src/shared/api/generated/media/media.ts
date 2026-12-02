@@ -60,7 +60,6 @@ export const mediaControllerUpload = (
     {
       url: `/media/upload`,
       method: "POST",
-      headers: { "Content-Type": "multipart/form-data" },
       data: formData,
       signal,
     },

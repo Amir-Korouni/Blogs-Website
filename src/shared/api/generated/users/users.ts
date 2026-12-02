@@ -24,7 +24,7 @@ import type {
 import type { UpdateUserModels } from "../models";
 
 import { customInstance } from "../../custom-instance";
-import { PaginatedUser, User } from "@/shared/Types/general.type";
+import { User } from "@/shared/Types/general.type";
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 

@@ -21,28 +21,12 @@ import { useRouter } from "next/navigation";
 import { postsControllerUpdatePost } from "@/shared/api/generated";
 
 const formSchema = z.object({
-  title: z
-    .string()
-    .min(5, "Bug title must be at least 5 characters.")
-    .max(32, "Bug title must be at most 32 characters."),
-
-  slug: z
-    .string()
-    .min(5, "Bug slug must be at least 5 characters.")
-    .max(32, "Bug slug must be at most 32 characters."),
-  excerpt: z
-    .string()
-    .min(5, "Bug excerpt must be at least 5 characters.")
-    .max(32, "Bug excerpt must be at most 32 characters."),
-  isPublished: z.boolean(),
-  categoryIds: z
-    .string()
-    .min(5, "Bug categoryIds must be at least 5 characters.")
-    .max(32, "Bug categoryIds must be at most 32 characters."),
-  tagIds: z
-    .string()
-    .min(5, "Bug tagIds must be at least 5 characters.")
-    .max(32, "Bug tagIds must be at most 32 characters."),
+  title: z.string().min(5).max(200),
+  content: z.string().min(1),
+  excerpt: z.string().min(5),
+  categoryId: z.coerce.number().min(1),
+  tagIds: z.array(z.number()),
+  coverMediaId: z.number().optional(),
 });
 
 type EditPostsArg = {
@@ -64,7 +48,7 @@ export function EditPosts({ id }: EditPostsArg) {
     try {
       console.log("Updating data:", data);
 
-      const response = await postsControllerUpdatePost(id,data);
+      const response = await postsControllerUpdatePost(id, data);
 
       console.log("API response:", response);
 

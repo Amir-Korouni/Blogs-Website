@@ -47,7 +47,7 @@ const Page = async () => {
   );
 
   console.log("User profile:", userInfo);
-  console.log("Avatar:", userInfo.avatar);
+  console.log("Avatar:", userInfo.avatarMedia);
 
   return (
     <main className="w-full min-w-0  min-h-screen ">
@@ -65,7 +65,7 @@ const Page = async () => {
 
               <CardContent>
                 <div className="flex flex-col sm:flex-row items-center sm:items-center gap-5">
-                  <AvatarUpload avatar={userInfo.avatar} />
+                  <AvatarUpload avatarMedia={userInfo.avatarMedia} />
 
                   <div className="flex flex-col gap-5 w-full min-w-0 text-center sm:text-left">
                     <div>
@@ -89,11 +89,7 @@ const Page = async () => {
                     </div>
 
                     <div>
-                      {/* <Form action={logout}>
-                        <Button type="submit">Logout</Button>
-                      </Form> */}
                       <LogoutDialog />
-                      {/* <MediaGetTest /> */}
                     </div>
                   </div>
                 </div>
@@ -144,7 +140,6 @@ const Page = async () => {
                   Manage your personal password and keep your account details up
                   to date.
                 </p>
-
                 <EditPass />
               </CardFooter>
             </Card>

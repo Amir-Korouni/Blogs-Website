@@ -35,6 +35,7 @@ const Page = async ({ searchParams }: PageProps) => {
         skip,
         search: query,
         status: status,
+        limit: limit,
       },
       {
         headers: {
@@ -42,11 +43,13 @@ const Page = async ({ searchParams }: PageProps) => {
         },
       },
     );
-    console.log(response);
+    console.log("Response", response);
+    console.log("Total", response.total);
 
     data = response.items;
     totalPages = Math.ceil(response.total / limit);
-  } catch {
+  } catch (error) {
+    console.error(error);
     return (
       <section className="flex flex-1 items-center justify-center p-6">
         <p className="text-destructive">

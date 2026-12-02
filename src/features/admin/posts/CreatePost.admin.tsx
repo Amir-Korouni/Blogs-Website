@@ -28,66 +28,108 @@ import {
 import { Input } from "../../../shared/ui/input";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { postsControllerCreatePost } from "@/shared/api/generated";
+import {
+  mediaControllerUpload,
+  postsControllerCreatePost,
+} from "@/shared/api/generated";
+import { notificationManager } from "@/shared/lib/notifications/notifications";
+import { ApiError } from "@/shared/lib/error/api.error";
+import axios from "axios";
+import { Textarea } from "@/shared/ui/textarea";
+import createPostSchema from "@/features/create-post/model/craete.schema";
 
-const formSchema = z.object({
-  title: z
-    .string()
-    .min(5, "Bug title must be at least 5 characters.")
-    .max(32, "Bug title must be at most 32 characters."),
-
-  content: z
-    .string()
-    .min(5, "Bug title must be at least 5 characters.")
-    .max(32, "Bug title must be at most 32 characters."),
-
-  excerpt: z
-    .string()
-    .min(5, "Bug title must be at least 5 characters.")
-    .max(32, "Bug title must be at most 32 characters."),
-
-  status: z.enum(["published", "draft"]),
-  categoryId: z.number(),
-  tagIds: z.array(z.number()),
-  coverMediaId: z.number(),
-});
-
-export function CreatePosts() {
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+export function CreatePostsAdmin() {
+  const form = useForm<
+    z.input<typeof createPostSchema>,
+    any,
+    z.output<typeof createPostSchema>
+  >({
+    resolver: zodResolver(createPostSchema),
     defaultValues: {
       title: "",
       content: "",
       excerpt: "",
       status: "draft",
-      categoryId: 0,
+      categoryId: undefined,
       tagIds: [],
-      coverMediaId: 0,
+      coverMediaId: undefined,
     },
   });
 
   const router = useRouter();
 
+  const [coverPreview, setCoverPreview] = React.useState<string | null>(null);
+  const [isUploading, setIsUploading] = React.useState(false);
+
   const { data: session } = useSession();
-  async function onSubmit(data: z.infer<typeof formSchema>) {
+  async function onSubmit(data: z.output<typeof createPostSchema>) {
+    console.log("POST PAYLOAD:", data);
     try {
-      console.log("Submitting data:", data);
-
+      if (!data.coverMediaId) {
+        notificationManager.error(
+          "Missing Cover",
+          "Please upload a cover image.",
+        );
+        return;
+      }
       const response = await postsControllerCreatePost(data, {
-        headers: { Authorization: `Bearer ${session?.user?.accessToken}` },
+        headers: {
+          Authorization: `Bearer ${session?.user?.accessToken}`,
+        },
       });
-
       console.log("API response:", response);
-
-      toast.success("Post created successfully!");
-
-      router.push("/admin/posts");
+      notificationManager.success("Post Created", "Post successfully created.");
+      router.replace("/dashboard");
     } catch (error) {
-      console.error("Failed to create post:", error);
+      if (axios.isAxiosError(error)) {
+        console.log("Backend validation error:", error.response?.data);
+      } else {
+        console.error(error);
+      }
+      const appError = new ApiError(
+        new Error(error.message ?? "Delete Post failed."),
+      );
 
-      toast.error("Failed to create post. Please try again.");
+      notificationManager.error("Delete Post Failed", appError.displayMessage);
     }
   }
+
+  const handleCoverUpload = async (file: File) => {
+    try {
+      setIsUploading(true);
+
+      const response = await mediaControllerUpload(
+        { file },
+        {
+          headers: {
+            Authorization: `Bearer ${session?.user?.accessToken}`,
+          },
+        },
+      );
+
+      const media = response as unknown as { id?: number };
+
+      if (!media?.id) {
+        throw new Error("Media ID was not returned by the API");
+      }
+
+      form.setValue("coverMediaId", media.id, {
+        shouldValidate: true,
+      });
+
+      setCoverPreview(URL.createObjectURL(file));
+    } catch (error) {
+      console.error("Cover upload failed:", error);
+      if (axios.isAxiosError(error)) {
+        console.log("Status:", error.response?.status);
+        console.log("Backend error:", error.response?.data);
+      } else {
+        console.error(error);
+      }
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   return (
     <Card className="w-full">
@@ -114,7 +156,6 @@ export function CreatePosts() {
                     {...field}
                     id="form-rhf-demo-title"
                     aria-invalid={fieldState.invalid}
-                    placeholder="Title ...."
                     autoComplete="off"
                   />
                   {fieldState.invalid && (
@@ -124,23 +165,30 @@ export function CreatePosts() {
               )}
             />
 
-            <Controller
+            {/* <Controller
               name="content"
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-rhf-demo-title">Content</FieldLabel>
-                  <Input
-                    {...field}
-                    id="form-rhf-demo-title"
-                    aria-invalid={fieldState.invalid}
-                    placeholder="Content...."
-                    autoComplete="off"
-                  />
+                  <FieldLabel>Content</FieldLabel>
+
+                  <EditorClient />
+
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
                   )}
                 </Field>
+              )}
+            /> */}
+            <Controller
+              name="content"
+              control={form.control}
+              render={({ field }) => (
+                <Textarea
+                  placeholder="Write your post content..."
+                  className="min-h-64 resize-y"
+                  {...field}
+                />
               )}
             />
 
@@ -154,7 +202,6 @@ export function CreatePosts() {
                     {...field}
                     id="form-rhf-demo-title"
                     aria-invalid={fieldState.invalid}
-                    placeholder="Excerpt"
                     autoComplete="off"
                   />
                   {fieldState.invalid && (
@@ -170,7 +217,6 @@ export function CreatePosts() {
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="form-rhf-demo-title">Status</FieldLabel>
-                  Status
                   <Select value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="Select status" />
@@ -203,7 +249,6 @@ export function CreatePosts() {
                     {...field}
                     id="form-rhf-demo-title"
                     aria-invalid={fieldState.invalid}
-                    placeholder=""
                     type="number"
                     autoComplete="off"
                     value={field.value ?? ""}
@@ -226,8 +271,6 @@ export function CreatePosts() {
                   <FieldLabel htmlFor="form-rhf-demo-title">tagsIds</FieldLabel>
                   <Input
                     type="text"
-                    placeholder="Example: 1, 2, 3"
-                    value={field.value.join(", ")}
                     onChange={(event) => {
                       const ids = event.target.value
                         .split(",")
@@ -248,25 +291,39 @@ export function CreatePosts() {
               name="coverMediaId"
               control={form.control}
               render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-rhf-demo-title">
-                    coverMediaId
-                  </FieldLabel>
+                <Field>
+                  <FieldLabel>Cover Image</FieldLabel>
+
                   <Input
-                    {...field}
-                    type="number"
-                    id="form-rhf-demo-title"
-                    aria-invalid={fieldState.invalid}
-                    placeholder=""
-                    autoComplete="off"
-                    value={field.value ?? ""}
-                    onChange={(event) =>
-                      field.onChange(event.target.valueAsNumber)
-                    }
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={isUploading}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+
+                      if (file) {
+                        void handleCoverUpload(file);
+                      }
+                    }}
                   />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
+
+                  {isUploading && (
+                    <p className="text-sm text-muted-foreground">
+                      Uploading image...
+                    </p>
                   )}
+
+                  {coverPreview && (
+                    <div className="mt-3">
+                      <img
+                        src={coverPreview}
+                        alt="Cover preview"
+                        className="w-full max-w-md aspect-video object-cover rounded-lg"
+                      />
+                    </div>
+                  )}
+
+                  {field && null}
                 </Field>
               )}
             />
@@ -278,8 +335,8 @@ export function CreatePosts() {
           <Button type="button" variant="outline" onClick={() => form.reset()}>
             Reset
           </Button>
-          <Button type="submit" form="form-rhf-demo">
-            Craete Post
+          <Button type="submit" form="form-rhf-demo" disabled={isUploading}>
+            {isUploading ? "Uploading..." : "Create Post"}
           </Button>
         </Field>
       </CardFooter>

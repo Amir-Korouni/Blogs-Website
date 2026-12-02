@@ -15,8 +15,6 @@ type PostCardProps = {
   post: Posts;
 };
 
-// const PLACEHOLDER_IMAGE = "https://avatar.vercel.sh/shadcn1";
-
 const PostCard = ({ post }: PostCardProps) => {
   const formattedDate = new Intl.DateTimeFormat("en-US", {
     year: "numeric",
@@ -25,13 +23,14 @@ const PostCard = ({ post }: PostCardProps) => {
   }).format(new Date(post.createdAt));
 
   return (
-    <Card className="w-full min-w-0 group flex flex-col overflow-hidden bg-card text-foreground rounded-xl border border-border transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+    <Card className="w-full min-w-0 h-[600px] group flex flex-col overflow-hidden bg-card text-foreground rounded-xl border border-border transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
       <div className="group/image relative w-full aspect-video overflow-hidden">
-        {post.coverMedia?.url ? (
+        {post.coverMedia?.id ? (
           <Image
-            src={post.coverMedia.url}
+            src={`http://localhost:3002/media/${post.coverMedia.id}/access`}
             alt={post.title}
             fill
+            unoptimized
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
             className="object-cover transition-transform duration-500 group-hover/image:scale-105"
           />

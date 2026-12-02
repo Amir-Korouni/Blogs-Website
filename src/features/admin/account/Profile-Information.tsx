@@ -48,6 +48,7 @@ const formSchema = z.object({
 type editUserType = {
   userId: number;
   accessToken: string;
+  MediaId?: number;
 };
 
 type FormInput = z.input<typeof formSchema>;
@@ -205,7 +206,7 @@ export function ProfileInformation({ userId, accessToken }: editUserType) {
             Reset
           </Button>
           <Button type="submit" form="form-rhf-demo">
-            update user
+            {isPending ? "Updating" : "Update User"}
           </Button>
         </Field>
       </CardFooter>

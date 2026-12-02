@@ -5,13 +5,13 @@
  * API documentation for the blog management system
  * OpenAPI spec version: 1.0
  */
-import type { CreatePostModelsStatus } from './createPostModelsStatus';
+import type { CreatePostModelsStatus } from "./createPostModelsStatus";
 
 export interface CreatePostModels {
   /**
-     * Post title
-     * @maxLength 200
-     */
+   * Post title
+   * @maxLength 200
+   */
   title: string;
   /** Post content */
   content: string;
@@ -20,15 +20,15 @@ export interface CreatePostModels {
   /** Post publication status */
   status?: CreatePostModelsStatus;
   /**
-     * ID of the post category
-     * @minimum 1
-     */
+   * ID of the post category
+   * @minimum 1
+   */
   categoryId: number;
   /** List of tag IDs associated with the post */
   tagIds?: number[];
   /**
-     * ID of the cover media
-     * @minimum 1
-     */
+   * ID of the cover media
+   * @minimum 1
+   */
   coverMediaId?: number;
 }

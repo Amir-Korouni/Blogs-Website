@@ -42,7 +42,8 @@ const formSchema = z.object({
   avatarMediaId: z.coerce
     .number()
     .int()
-    .min(1, "Avatar Media ID must be at least 1."),
+    .min(1, "Avatar Media ID must be at least 1.")
+    .optional(),
 });
 
 type editUserType = {
@@ -183,7 +184,6 @@ export function EditUser({ userId, accessToken }: editUserType) {
                   <Input
                     type="number"
                     name={field.name}
-                    ref={field.ref}
                     onBlur={field.onBlur}
                     // value={field.value}
                     onChange={(e) => field.onChange(Number(e.target.value))}

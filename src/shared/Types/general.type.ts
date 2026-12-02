@@ -3,8 +3,10 @@ export type User = {
   username: string;
   email: string;
   role: "user" | "admin";
-  avatar: {
+  avatarMedia: {
     id: number;
+    filename?: string;
+    path?: string;
   } | null;
 };
 
@@ -35,7 +37,7 @@ export type Posts = {
   id: number;
   title: string;
   slug: string;
-  description: string;
+  excerpt: string;
   content: string; // TinyMCE HTML content
   status: PostStatus;
   author: User;
@@ -44,16 +46,6 @@ export type Posts = {
   tags: Tag[];
   createdAt: string;
   updatedAt: string;
-};
-
-export type CreatePost = {
-  title: string;
-  description: string;
-  content: string;
-  categoryId: number;
-  coverMediaId: number | null;
-  tagIds: number[];
-  status: PostStatus;
 };
 
 export type analytics = {
