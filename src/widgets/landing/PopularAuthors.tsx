@@ -33,7 +33,7 @@ const PopularAuthors = ({ authors }: PopularAuthorsProps) => {
   const displayedAuthors = authors.slice(0, 4);
 
   return (
-    <section className="relative w-full overflow-hidden border-t border-border bg-[var(--latest-section)] px-5 py-20 sm:px-8 lg:px-12">
+    <section className="relative w-full overflow-hidden border-t border-border bg-background px-5 py-20 sm:px-8 lg:px-12">
       {/* Background Glow */}
       <div
         aria-hidden="true"
@@ -42,7 +42,7 @@ const PopularAuthors = ({ authors }: PopularAuthorsProps) => {
 
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-14">
         {/* Section Heading */}
-        <div className="flex flex-col items-center gap-3 text-center">
+        <div className="flex flex-col items-center gap-3 text-center ">
           <span className="text-sm font-semibold uppercase tracking-[0.3em] text-primary">
             DEVLOG Community
           </span>
@@ -65,10 +65,10 @@ const PopularAuthors = ({ authors }: PopularAuthorsProps) => {
             {displayedAuthors.map((author, index) => (
               <article
                 key={author.id}
-                className="group flex flex-col items-center text-center"
+                className="group flex flex-col items-center text-center border border-px p-5 rounded"
               >
                 {/* Avatar Container */}
-                <div className="relative mb-8">
+                <div className="relative mb-8 ">
                   {/* Colored Circle */}
                   <div
                     className={`

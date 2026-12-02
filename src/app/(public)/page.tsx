@@ -1,8 +1,9 @@
 import { postsControllerGetPosts } from "@/shared/api/generated";
+import NewsletterSection from "@/widgets/landing/NewsletterSection";
 import PopularAuthors from "@/widgets/landing/PopularAuthors";
-import Categories from "@/widgets/Public/Categories";
-import Hero from "@/widgets/Public/Hero";
-import LatestSection from "@/widgets/Public/Latest";
+import Categories from "@/widgets/landing/Categories";
+import Hero from "@/widgets/landing/Hero";
+import LatestSection from "@/widgets/landing/Latest";
 
 export default async function Home() {
   const posts = await postsControllerGetPosts();
@@ -68,6 +69,7 @@ export default async function Home() {
       <LatestSection posts={posts.items} />
       <PopularAuthors authors={authors} />
       <Categories />
+      <NewsletterSection />
     </>
   );
 }

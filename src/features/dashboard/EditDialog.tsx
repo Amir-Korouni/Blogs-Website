@@ -43,7 +43,8 @@ const formSchema = z.object({
   avatarMediaId: z.coerce
     .number()
     .int()
-    .min(1, "Avatar Media ID must be at least 1."),
+    .min(1, "Avatar Media ID must be at least 1.")
+    .optional(),
 });
 
 type FormInput = z.input<typeof formSchema>;
@@ -69,7 +70,7 @@ const EditDialog = ({ userId, accessToken }: editUserType) => {
   const router = useRouter();
 
   const { mutate: editUsers, isPending } = useUsersControllerUpdateUser({
-    axios: {
+    request: {
       headers: { Authorization: `Bearer ${accessToken}` },
     },
     mutation: {

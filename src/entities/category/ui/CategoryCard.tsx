@@ -1,7 +1,11 @@
-import { Category } from "@/Types/category.type";
+import { Category } from "@/shared/Types/general.type";
 import { Card, CardContent } from "../../../shared/ui/card";
 
-const CategoryCard = ({ category }: Category) => {
+type categoryType = {
+  category: Category;
+};
+
+const CategoryCard = ({ category }: categoryType) => {
   return (
     <>
       <Card
@@ -36,7 +40,7 @@ const CategoryCard = ({ category }: Category) => {
                 leading-relaxed
                 text-[var(--forground)]"
           >
-            {category}
+            {category.name}
           </p>
         </CardContent>
       </Card>
