@@ -3,7 +3,6 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "sonner";
 import * as z from "zod";
 
 import { Button } from "@/shared/ui/button";
@@ -16,9 +15,13 @@ import {
   CardTitle,
 } from "@/shared/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
-import { Input } from "@/shared/ui/input";
 import { useRouter } from "next/navigation";
 import { postsControllerUpdatePost } from "@/shared/api/generated";
+import { notificationManager } from "@/shared/lib/notifications/notifications";
+import { ApiError } from "@/shared/lib/error/api.error";
+import { Input } from "@/shared/ui/input";
+import { Textarea } from "@/shared/ui/textarea";
+import { useSession } from "next-auth/react";
 
 const formSchema = z.object({
   title: z.string().min(5).max(200),
@@ -26,48 +29,64 @@ const formSchema = z.object({
   excerpt: z.string().min(5),
   categoryId: z.coerce.number().min(1),
   tagIds: z.array(z.number()),
-  coverMediaId: z.number().optional(),
+  coverMediaId: z.number().min(1).optional(),
 });
 
-type EditPostsArg = {
+type EditPostsType = {
   id: number;
 };
 
-export function EditPosts({ id }: EditPostsArg) {
-  const form = useForm<z.infer<typeof formSchema>>({
+export const EditPosts = ({ id }: EditPostsType) => {
+  type EditPostFormInput = z.input<typeof formSchema>;
+  type EditPostFormValues = z.output<typeof formSchema>;
+  const form = useForm<EditPostFormInput, any, EditPostFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       title: "",
-      slug: "",
+      content: "",
       excerpt: "",
+      categoryId: 1,
+      tagIds: [],
+      coverMediaId: undefined,
     },
   });
 
   const router = useRouter();
+  const { data: session } = useSession();
   async function onSubmit(data: z.infer<typeof formSchema>) {
     try {
       console.log("Updating data:", data);
 
-      const response = await postsControllerUpdatePost(id, data);
+      const response = await postsControllerUpdatePost(id, data, {
+        headers: {
+          Authorization: `Bearer ${session?.user?.accessToken}`,
+        },
+      });
 
       console.log("API response:", response);
 
-      toast.success("Post updated successfully!");
-
-      router.push("/admin/posts");
+      notificationManager.success("Post Updated", "Post successfully Updated.");
+      router.replace("/admin/posts");
     } catch (error) {
       console.error("Failed to update post:", error);
 
-      toast.error("Failed to update post. Please try again.");
+      const appError = new ApiError(
+        new Error(
+          error instanceof Error ? error.message : "Update Post failed.",
+        ),
+      );
+
+      notificationManager.error("Updated Post Failed", appError.displayMessage);
     }
   }
 
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle>Edit Posts</CardTitle>
-        <CardDescription>Edit User with Id.</CardDescription>
+        <CardTitle>Edit Post</CardTitle>
+        <CardDescription>Update post information.</CardDescription>
       </CardHeader>
+
       <CardContent>
         <form id="form-rhf-demo" onSubmit={form.handleSubmit(onSubmit)}>
           <FieldGroup>
@@ -76,13 +95,12 @@ export function EditPosts({ id }: EditPostsArg) {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-rhf-demo-title">Title</FieldLabel>
+                  <FieldLabel htmlFor="post-title">Title</FieldLabel>
                   <Input
                     {...field}
-                    id="form-rhf-demo-title"
+                    id="post-title"
+                    placeholder="Post title..."
                     aria-invalid={fieldState.invalid}
-                    placeholder="Title ...."
-                    autoComplete="off"
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -92,17 +110,17 @@ export function EditPosts({ id }: EditPostsArg) {
             />
 
             <Controller
-              name="slug"
+              name="content"
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-rhf-demo-title">slug</FieldLabel>
-                  <Input
+                  <FieldLabel htmlFor="post-content">Content</FieldLabel>
+                  <Textarea
                     {...field}
-                    id="form-rhf-demo-title"
+                    id="post-content"
+                    placeholder="Write your post content..."
+                    className="min-h-64 resize-y"
                     aria-invalid={fieldState.invalid}
-                    placeholder="slug ...."
-                    autoComplete="off"
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -111,18 +129,18 @@ export function EditPosts({ id }: EditPostsArg) {
               )}
             />
 
+            {/* Excerpt */}
             <Controller
               name="excerpt"
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-rhf-demo-title">excerpt</FieldLabel>
-                  <Input
+                  <FieldLabel htmlFor="post-excerpt">Excerpt</FieldLabel>
+                  <Textarea
                     {...field}
-                    id="form-rhf-demo-title"
+                    id="post-excerpt"
+                    placeholder="Short post summary..."
                     aria-invalid={fieldState.invalid}
-                    placeholder="Excerpt ...."
-                    autoComplete="off"
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -132,19 +150,18 @@ export function EditPosts({ id }: EditPostsArg) {
             />
 
             <Controller
-              name="categoryIds"
+              name="categoryId"
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-rhf-demo-title">
-                    categoryIds
-                  </FieldLabel>
+                  <FieldLabel htmlFor="post-category">Category ID</FieldLabel>
                   <Input
-                    {...field}
-                    id="form-rhf-demo-title"
+                    id="post-category"
+                    type="number"
+                    min={1}
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
                     aria-invalid={fieldState.invalid}
-                    placeholder="categoryIds ...."
-                    autoComplete="off"
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -158,13 +175,50 @@ export function EditPosts({ id }: EditPostsArg) {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-rhf-demo-title">tagIds</FieldLabel>
+                  <FieldLabel htmlFor="post-tags">Tag IDs</FieldLabel>
                   <Input
-                    {...field}
-                    id="form-rhf-demo-title"
+                    id="post-tags"
+                    placeholder="Example: 1, 2, 3"
+                    value={field.value.join(", ")}
+                    onChange={(event) => {
+                      const ids = event.target.value
+                        .split(",")
+                        .map((value) => value.trim())
+                        .filter(Boolean)
+                        .map(Number)
+                        .filter((id) => Number.isInteger(id) && id > 0);
+
+                      field.onChange(ids);
+                    }}
                     aria-invalid={fieldState.invalid}
-                    placeholder="tagIds ...."
-                    autoComplete="off"
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+
+            <Controller
+              name="coverMediaId"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="post-cover">
+                    Cover Media ID (Optional)
+                  </FieldLabel>
+                  <Input
+                    id="post-cover"
+                    type="number"
+                    min={1}
+                    placeholder="Enter media ID..."
+                    value={field.value ?? ""}
+                    onChange={(event) => {
+                      const value = event.target.value;
+
+                      field.onChange(value === "" ? undefined : Number(value));
+                    }}
+                    aria-invalid={fieldState.invalid}
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -175,16 +229,18 @@ export function EditPosts({ id }: EditPostsArg) {
           </FieldGroup>
         </form>
       </CardContent>
+
       <CardFooter>
         <Field orientation="horizontal">
           <Button type="button" variant="outline" onClick={() => form.reset()}>
             Reset
           </Button>
+
           <Button type="submit" form="form-rhf-demo">
-            update user
+            Update Post
           </Button>
         </Field>
       </CardFooter>
     </Card>
   );
-}
+};
