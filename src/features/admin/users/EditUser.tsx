@@ -39,11 +39,11 @@ const formSchema = z.object({
     .max(255, "Bug title must be at most 255 characters.")
     .or(z.literal("")),
 
-  avatarMediaId: z.coerce
-    .number()
-    .int()
-    .min(1, "Avatar Media ID must be at least 1.")
-    .optional(),
+  // avatarMediaId: z.coerce
+  //   .number()
+  //   .int()
+  //   .min(1, "Avatar Media ID must be at least 1.")
+  //   .optional(),
 });
 
 type editUserType = {
@@ -61,7 +61,7 @@ export function EditUser({ userId, accessToken }: editUserType) {
       username: "",
       email: "",
       password: "",
-      avatarMediaId: 0,
+      // avatarMediaId: 0,
     },
   });
 
@@ -173,29 +173,7 @@ export function EditUser({ userId, accessToken }: editUserType) {
               )}
             />
 
-            <Controller
-              name="avatarMediaId"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-rhf-demo-title">
-                    avatar Media Id
-                  </FieldLabel>
-                  <Input
-                    type="number"
-                    name={field.name}
-                    onBlur={field.onBlur}
-                    // value={field.value}
-                    onChange={(e) => field.onChange(Number(e.target.value))}
-                    id="avatarMediaId"
-                    aria-invalid={fieldState.invalid}
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
+           
           </FieldGroup>
         </Form>
       </CardContent>
