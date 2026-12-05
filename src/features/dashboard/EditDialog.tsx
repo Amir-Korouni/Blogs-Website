@@ -39,12 +39,6 @@ const formSchema = z.object({
     .min(8, "Bug title must be at least 8 characters.")
     .max(255, "Bug title must be at most 255 characters.")
     .or(z.literal("")),
-
-  avatarMediaId: z.coerce
-    .number()
-    .int()
-    .min(1, "Avatar Media ID must be at least 1.")
-    .optional(),
 });
 
 type FormInput = z.input<typeof formSchema>;
@@ -62,7 +56,6 @@ const EditDialog = ({ userId, accessToken }: editUserType) => {
       username: "",
       email: "",
       password: "",
-      avatarMediaId: 0,
     },
   });
 
@@ -80,7 +73,7 @@ const EditDialog = ({ userId, accessToken }: editUserType) => {
         queryClient.invalidateQueries({
           queryKey: ["/users"],
         });
-        router.push("/admin/users");
+        router.push("/dashboard");
       },
 
       onError() {
@@ -183,46 +176,12 @@ const EditDialog = ({ userId, accessToken }: editUserType) => {
                   </Field>
                 )}
               />
-
-              <Controller
-                name="avatarMediaId"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="form-rhf-demo-title">
-                      avatar Media Id
-                    </FieldLabel>
-                    <Input
-                      type="number"
-                      name={field.name}
-                      ref={field.ref}
-                      onBlur={field.onBlur}
-                      // value={field.value}
-                      onChange={(e) => field.onChange(Number(e.target.value))}
-                      id="avatarMediaId"
-                      aria-invalid={fieldState.invalid}
-                      placeholder="avatar media..."
-                    />
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                  </Field>
-                )}
-              />
             </FieldGroup>
           </Form>
           <DialogFooter>
-            <DialogClose
-              render={
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => form.reset()}
-                >
-                  Cancel
-                </Button>
-              }
-            />
+            <DialogClose render={<Button type="button" variant={"outline"} />}>
+              Cancel
+            </DialogClose>
             <Button type="submit" form="form-rhf-demo">
               {isPending ? "Updating" : "Save Changes"}
             </Button>

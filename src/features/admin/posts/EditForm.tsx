@@ -159,7 +159,6 @@ export const EditPosts = ({ id }: EditPostsType) => {
                     id="post-category"
                     type="number"
                     min={1}
-                    value={field.value ?? ""}
                     onChange={field.onChange}
                     aria-invalid={fieldState.invalid}
                   />

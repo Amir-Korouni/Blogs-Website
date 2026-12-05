@@ -2,16 +2,39 @@
 
 import { Button } from "@/shared/ui/button";
 import { Editor } from "@tinymce/tinymce-react";
-import Link from "next/link";
 import { useRef } from "react";
 import type { Editor as TinyMceEditor } from "tinymce";
 
 const TinyMCEEditor = () => {
   const editorRef = useRef<TinyMceEditor | null>(null);
-  const log = () => {
-    if (editorRef.current) {
-      console.log(editorRef.current.getContent());
+
+  const saveContent = () => {};
+
+  const getContent = () => {
+    const typedContent = editorRef.current?.getContent({
+      format: "html",
+    });
+
+    if (!typedContent) return;
+
+    const blockElement = document.createElement("div");
+    blockElement.setAttribute("class", "block");
+    blockElement.innerHTML = typedContent;
+
+    const chunks: { order: number; content: string }[] = [];
+    let order = 0;
+    for (const block of blockElement.querySelectorAll("div.block")) {
+      chunks.push({ order, content: block.innerHTML });
+      order += 1;
     }
+
+    console.log("Raw HTML:", typedContent);
+    console.log("Parsed HTML:", blockElement.innerHTML);
+    console.log(
+      "Found blocks:",
+      blockElement.querySelectorAll("div.block").length,
+    );
+    console.log(chunks);
   };
   return (
     <>
@@ -20,10 +43,14 @@ const TinyMCEEditor = () => {
         tinymceScriptSrc="/js/tinymce/tinymce.min.js"
         licenseKey="gpl"
         onInit={(_evt, editor) => (editorRef.current = editor)}
-        initialValue="<p>You can create a posts from dashboard.</p>"
+        initialValue="<div class='block'>You can create a posts from dashboard.</div>"
         init={{
-          height: 700,
+          height: 500,
           menubar: false,
+          forced_root_block: "div",
+          forced_root_block_attrs: {
+            class: "block",
+          },
           plugins: [
             "advlist",
             "autolink",
@@ -57,24 +84,7 @@ const TinyMCEEditor = () => {
           skin: "oxide-dark",
         }}
       />
-      <button onClick={log}>Log editor content</button>
-      <div className="w-full flex justify-around">
-        <Link href={"/admin"}>
-          <Button
-            variant={"outline"}
-            className="w-[30%] h-[2.9rem] cursor-pointer"
-          >
-            Cancel
-          </Button>
-        </Link>
-
-        <Button
-          variant={"outline"}
-          className="w-[30%] h-[2.9rem] cursor-pointer"
-        >
-          Create a Posts
-        </Button>
-      </div>
+      <Button onClick={getContent}>Log editor content</Button>
     </>
   );
 };

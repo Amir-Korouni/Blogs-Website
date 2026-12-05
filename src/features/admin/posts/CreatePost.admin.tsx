@@ -37,13 +37,12 @@ import { ApiError } from "@/shared/lib/error/api.error";
 import axios from "axios";
 import { Textarea } from "@/shared/ui/textarea";
 import createPostSchema from "@/features/create-post/model/craete.schema";
+import EditorClient from "./EditorClient.tsx";
 
 export function CreatePostsAdmin() {
-  const form = useForm<
-    z.input<typeof createPostSchema>,
-    any,
-    z.output<typeof createPostSchema>
-  >({
+  type EditPostFormInput = z.input<typeof createPostSchema>;
+  type EditPostFormValues = z.output<typeof createPostSchema>;
+  const form = useForm<EditPostFormInput, any, EditPostFormValues>({
     resolver: zodResolver(createPostSchema),
     defaultValues: {
       title: "",
@@ -87,7 +86,9 @@ export function CreatePostsAdmin() {
         console.error(error);
       }
       const appError = new ApiError(
-        new Error(error.message ?? "Delete Post failed."),
+        new Error(
+          error instanceof Error ? error.message : "Delete Post failed.",
+        ),
       );
 
       notificationManager.error("Delete Post Failed", appError.displayMessage);
@@ -165,7 +166,7 @@ export function CreatePostsAdmin() {
               )}
             />
 
-            {/* <Controller
+            <Controller
               name="content"
               control={form.control}
               render={({ field, fieldState }) => (
@@ -179,8 +180,8 @@ export function CreatePostsAdmin() {
                   )}
                 </Field>
               )}
-            /> */}
-            <Controller
+            />
+            {/* <Controller
               name="content"
               control={form.control}
               render={({ field }) => (
@@ -190,7 +191,7 @@ export function CreatePostsAdmin() {
                   {...field}
                 />
               )}
-            />
+            /> */}
 
             <Controller
               name="excerpt"

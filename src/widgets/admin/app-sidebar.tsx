@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { NavSecondary } from "@/entities/admin/ui/nav-secondary";
+import { NavSecondary } from "@/entities/admin/nav-secondary";
 import {
   Sidebar,
   SidebarContent,
@@ -15,7 +15,7 @@ import {
 import { CommandIcon } from "lucide-react";
 import Link from "next/link";
 import { navSec } from "@/shared/Types/admin.type";
-import { NavUser } from "../../entities/admin/ui/nav-user";
+import { NavUser } from "../../entities/admin/nav-user";
 import { dataNavAdmin } from "@/shared/config/adminLinks.config";
 import AdminNav from "../Navbar/AdminLinks";
 

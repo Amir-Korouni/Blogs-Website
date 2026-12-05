@@ -1,6 +1,6 @@
 import { SidebarInset, SidebarProvider } from "@/widgets/admin/sidebar";
 import { CSSProperties } from "react";
-import { SiteHeader } from "@/entities/admin/ui/site-header";
+import { SiteHeader } from "@/entities/admin/site-header";
 import { AppSidebar } from "@/widgets/admin/app-sidebar";
 import AuthProtected from "@/shared/lib/auth/auth-Protected";
 import QueryProvider from "@/shared/lib/providers/QueryProvider";

@@ -1,12 +1,12 @@
 import { DataTable } from "@/widgets/admin/data-table";
 import { Button } from "@/shared/ui/button";
 import { Plus } from "lucide-react";
-import Pagination from "@/entities/dashboard/ui/PagePagination";
 import Link from "next/link";
 import Search from "@/features/public/Search";
 import { auth } from "@/shared/lib/auth/auth";
 import { postsControllerGetAllPostsForAdmin } from "@/shared/api/generated";
 import { PostsControllerGetAllPostsForAdminStatus } from "@/shared/api/generated/models";
+import Pagination from "@/entities/dashboard/PagePagination";
 
 type PageProps = {
   searchParams: Promise<{

@@ -1,11 +1,11 @@
-import { SectionCards } from "@/entities/admin/ui/section-cards";
+import { SectionCards } from "@/entities/admin/section-cards";
 import { DataTable } from "@/widgets/admin/data-table";
-import Pagination from "@/entities/dashboard/ui/PagePagination";
 import { redirect } from "next/navigation";
 import AuthProtected from "@/shared/lib/auth/auth-Protected";
 import { postsControllerGetAllPostsForAdmin } from "@/shared/api/generated";
 import axios from "axios";
 import { auth } from "@/shared/lib/auth/auth";
+import Pagination from "@/entities/dashboard/PagePagination";
 
 type PageProps = {
   searchParams: Promise<{ page?: string }>;
@@ -73,10 +73,7 @@ const Page = async ({ searchParams }: PageProps) => {
               <DataTable data={data} accessToken={session?.user.accessToken} />
             </div>
           </div>
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-          />
+          <Pagination currentPage={currentPage} totalPages={totalPages} />
         </div>
       </div>
     </>

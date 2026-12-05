@@ -38,11 +38,6 @@ const formSchema = z.object({
     .min(8, "Bug title must be at least 8 characters.")
     .max(255, "Bug title must be at most 255 characters.")
     .or(z.literal("")),
-
-  avatarMediaId: z.coerce
-    .number()
-    .int()
-    .min(1, "Avatar Media ID must be at least 1."),
 });
 
 type editUserType = {
@@ -61,7 +56,6 @@ export function ProfileInformation({ userId, accessToken }: editUserType) {
       username: "",
       email: "",
       password: "",
-      avatarMediaId: 0,
     },
   });
 
@@ -104,7 +98,7 @@ export function ProfileInformation({ userId, accessToken }: editUserType) {
     <Card className="w-full">
       <CardHeader>
         <CardTitle>Edit User</CardTitle>
-        <CardDescription>Edit User with {userId}.</CardDescription>
+        <CardDescription>Edit your admin user.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form id="form-rhf-demo" onSubmit={form.handleSubmit(onSubmit)}>
@@ -165,31 +159,6 @@ export function ProfileInformation({ userId, accessToken }: editUserType) {
                     aria-invalid={fieldState.invalid}
                     placeholder="pasword...."
                     autoComplete="off"
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
-
-            <Controller
-              name="avatarMediaId"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-rhf-demo-title">
-                    avatar Media Id
-                  </FieldLabel>
-                  <Input
-                    type="number"
-                    name={field.name}
-                    ref={field.ref}
-                    onBlur={field.onBlur}
-                    // value={field.value}
-                    onChange={(e) => field.onChange(Number(e.target.value))}
-                    id="avatarMediaId"
-                    aria-invalid={fieldState.invalid}
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />

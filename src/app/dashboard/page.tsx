@@ -10,7 +10,6 @@ import { MoveRightIcon } from "lucide-react";
 import Link from "next/link";
 import { auth } from "@/shared/lib/auth/auth";
 import { redirect } from "next/navigation";
-import DashboardHeader from "@/entities/dashboard/ui/dashboardHeader";
 import EditPass from "@/features/dashboard/EditPass";
 
 import { Suspense } from "react";
@@ -46,12 +45,8 @@ const Page = async () => {
     },
   );
 
-  console.log("User profile:", userInfo);
-  console.log("Avatar:", userInfo.avatarMedia);
-
   return (
     <main className="w-full min-w-0  min-h-screen ">
-      <DashboardHeader user={userInfo.username} />
 
       <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
