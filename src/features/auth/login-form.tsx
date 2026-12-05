@@ -55,7 +55,7 @@ export function LoginForm({
         password,
         redirect: false,
       });
-      
+
       if (!response || response.error) {
         const appError = new ApiError(
           new Error(response?.error ?? "Authentication failed"),
@@ -66,7 +66,7 @@ export function LoginForm({
       }
 
       notificationManager.success("Login Successful", "Welcome back!");
-      
+
       route.replace("/");
     } catch (error) {
       const appError = new ApiError(

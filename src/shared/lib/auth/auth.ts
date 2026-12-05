@@ -5,12 +5,13 @@ import { loginSchema } from "./auth.schema";
 import type { JWT } from "next-auth/jwt";
 import { apiClient } from "@/shared/api/client.service";
 import axios from "axios";
+import { redirect } from "next/navigation";
 
 function getAccessTokenExpiry(accessToken: string): number {
   const [, payload] = accessToken.split(".");
 
   if (!payload) {
-    throw new Error("Invalid access token");
+    redirect("/signin");
   }
 
   const decodedPayload = JSON.parse(
@@ -37,7 +38,8 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
 
   try {
     if (!token.refreshCookie) {
-      throw new Error("Refresh cookie is missing");
+      console.log("Refresh cookie is missing");
+      redirect("/signin");
     }
 
     const response = await apiClient.post(
@@ -57,7 +59,8 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
       ?.split(";")[0];
 
     if (!response.data.accessToken || !newRefreshCookie) {
-      throw new Error("Invalid refresh response");
+      console.log("Invalid refresh response");
+      redirect("/signin");
     }
 
     return {
@@ -76,6 +79,7 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
         data: error.response?.data,
         url: error.config?.url,
       });
+      redirect("/signin");
     } else {
       console.error("Refresh Unknown Error:", error);
     }
@@ -153,14 +157,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async jwt({ token, user }) {
       if (user) {
         return {
-            ...token,
-  id: user.id,
-  role: user.role,
-  name: user.name,
-  avatar: user.avatar,
-  accessToken: user.accessToken,
-  refreshCookie: user.refreshCookie,
-  accessTokenExpires: getAccessTokenExpiry(user.accessToken),
+          ...token,
+          id: user.id,
+          role: user.role,
+          name: user.name,
+          avatar: user.avatar,
+          accessToken: user.accessToken,
+          refreshCookie: user.refreshCookie,
+          accessTokenExpires: getAccessTokenExpiry(user.accessToken),
         };
       }
 

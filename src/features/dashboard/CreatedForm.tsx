@@ -24,8 +24,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../../../shared/ui/select";
-import { Input } from "../../../shared/ui/input";
+} from "../../shared/ui/select";
+import { Input } from "../../shared/ui/input";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import {
@@ -34,9 +34,10 @@ import {
 } from "@/shared/api/generated";
 import { notificationManager } from "@/shared/lib/notifications/notifications";
 import { ApiError } from "@/shared/lib/error/api.error";
-import createPostSchema from "../model/craete.schema";
 import axios from "axios";
 import { Textarea } from "@/shared/ui/textarea";
+import createPostSchema from "./craete.schema";
+import EditorClient from "../admin/posts/EditorClient.tsx";
 
 export function CreatePosts() {
   const form = useForm<
@@ -63,7 +64,6 @@ export function CreatePosts() {
 
   const { data: session } = useSession();
   async function onSubmit(data: z.output<typeof createPostSchema>) {
-    console.log("POST PAYLOAD:", data);
     try {
       if (!data.coverMediaId) {
         notificationManager.error(
@@ -77,7 +77,6 @@ export function CreatePosts() {
           Authorization: `Bearer ${session?.user?.accessToken}`,
         },
       });
-      console.log("API response:", response);
       notificationManager.success("Post Created", "Post successfully created.");
       router.replace("/dashboard");
     } catch (error) {
@@ -87,7 +86,9 @@ export function CreatePosts() {
         console.error(error);
       }
       const appError = new ApiError(
-        new Error(error.message ?? "Delete Post failed."),
+        new Error(
+          error instanceof Error ? error.message : "Delete Post failed.",
+        ),
       );
 
       notificationManager.error("Delete Post Failed", appError.displayMessage);
@@ -165,7 +166,7 @@ export function CreatePosts() {
               )}
             />
 
-            {/* <Controller
+            <Controller
               name="content"
               control={form.control}
               render={({ field, fieldState }) => (
@@ -179,8 +180,8 @@ export function CreatePosts() {
                   )}
                 </Field>
               )}
-            /> */}
-            <Controller
+            />
+            {/* <Controller
               name="content"
               control={form.control}
               render={({ field }) => (
@@ -190,7 +191,7 @@ export function CreatePosts() {
                   {...field}
                 />
               )}
-            />
+            /> */}
 
             <Controller
               name="excerpt"

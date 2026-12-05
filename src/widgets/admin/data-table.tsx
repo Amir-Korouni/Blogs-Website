@@ -9,9 +9,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/ui/table";
-
-import { Posts } from "@/shared/Types/general.type";
-
 import { Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -26,17 +23,21 @@ import {
   AlertDialogTrigger,
 } from "../../shared/ui/alert-dialog";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { usePostsControllerDeletePost } from "@/shared/api/generated";
 import { ApiError } from "@/shared/lib/error/api.error";
 import { notificationManager } from "@/shared/lib/notifications/notifications";
+import { useInfinitePostsAdmin } from "@/features/infinite-posts-admin/Hooks/use-infinite-posts.admin";
+import { PostsControllerGetAllPostsForAdminStatus } from "@/shared/api/generated/models";
+import InfiniteScrollTrigger from "@/entities/post/ui/InfiniteScrollTrigger";
 
 type PostTableProps = {
-  data: Posts[];
+  query?: string;
+  status?: PostsControllerGetAllPostsForAdminStatus;
   accessToken: string | undefined;
 };
 
-export function DataTable({ data: posts, accessToken }: PostTableProps) {
+export function DataTable({ query, status, accessToken }: PostTableProps) {
   const [selectedPostId, setSelectedPostId] = useState<number | null>(null);
   const queryClient = useQueryClient();
 
@@ -74,6 +75,32 @@ export function DataTable({ data: posts, accessToken }: PostTableProps) {
     },
   });
 
+  const { data, error, hasNextPage, fetchNextPage, isFetchingNextPage } =
+    useInfinitePostsAdmin({
+      query: query,
+      status: status,
+      accessToken: accessToken,
+    });
+  const response = data?.pages.flatMap((page) => page.items) ?? [];
+  const loadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  if (error) {
+    const appError = new ApiError(
+      new Error(error.message ?? "Delete Post failed."),
+    );
+
+    notificationManager.error("Delete Post Failed", appError.displayMessage);
+    return <p>Something went wrong: {error.message}</p>;
+  }
+
+  if (isPending) {
+    return <p>Loading posts...</p>;
+  }
+
   return (
     <div className="flex flex-col gap-2">
       <div className="overflow-hidden rounded-lg border">
@@ -90,7 +117,7 @@ export function DataTable({ data: posts, accessToken }: PostTableProps) {
           </TableHeader>
 
           <TableBody>
-            {posts.map((post) => (
+            {response.map((post) => (
               <TableRow key={post.id} className="text-center">
                 <TableCell>{post.id}</TableCell>
 
@@ -166,7 +193,7 @@ export function DataTable({ data: posts, accessToken }: PostTableProps) {
               </TableRow>
             ))}
 
-            {posts.length === 0 && (
+            {response.length === 0 && (
               <TableRow>
                 <TableCell
                   colSpan={5}
@@ -178,9 +205,21 @@ export function DataTable({ data: posts, accessToken }: PostTableProps) {
             )}
           </TableBody>
         </Table>
-      </div>
+        {hasNextPage && (
+          <InfiniteScrollTrigger
+            onIntersect={loadMore}
+            enabled={!isFetchingNextPage}
+          />
+        )}
 
-      {/* <Pagination /> */}
+        {isFetchingNextPage && (
+          <p className="py-6 text-center">Loading more posts...</p>
+        )}
+
+        {!hasNextPage && (
+          <p className="py-6 text-center">All posts have been loaded.</p>
+        )}
+      </div>
     </div>
   );
 }

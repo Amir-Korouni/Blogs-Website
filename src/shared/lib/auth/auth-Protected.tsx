@@ -8,7 +8,7 @@ import { auth } from "./auth";
 const AuthProtected = async () => {
   const session = await auth();
 
-  if (!session?.user) {
+  if (!session?.user.name) {
     redirect("/signin");
   }
 

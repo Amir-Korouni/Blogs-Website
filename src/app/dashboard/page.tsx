@@ -13,7 +13,6 @@ import { redirect } from "next/navigation";
 import EditPass from "@/features/dashboard/EditPass";
 
 import { Suspense } from "react";
-import { PostGrid } from "@/entities/post/ui/PostGrid";
 import Loading from "./loading";
 import EditDialog from "@/features/dashboard/EditDialog";
 import {
@@ -22,6 +21,7 @@ import {
 } from "@/shared/api/generated";
 import LogoutDialog from "@/features/dashboard/LogoutDialog";
 import AvatarUpload from "@/features/dashboard/AvatarUpload";
+import { PostGridDashboard } from "@/entities/dashboard/PostGridDashboard";
 
 const Page = async () => {
   const session = await auth();
@@ -47,7 +47,6 @@ const Page = async () => {
 
   return (
     <main className="w-full min-w-0  min-h-screen ">
-
       <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
           <div aria-label="Profile" className="min-w-0">
@@ -165,7 +164,7 @@ const Page = async () => {
 
           <div className="w-full min-w-0">
             <Suspense fallback={<Loading />}>
-              <PostGrid posts={usersPost.items} />
+              <PostGridDashboard posts={usersPost.items} />
             </Suspense>
           </div>
         </div>

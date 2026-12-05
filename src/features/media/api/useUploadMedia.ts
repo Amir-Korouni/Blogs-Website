@@ -5,6 +5,6 @@ import { mediaRepository } from "@/entities/media/api/media.repository";
 
 export const useUploadMedia = () =>
   useMutation({
-    mutationFn: ({ file, token }: { file: File; token: string }) =>
-      mediaRepository.upload(file, token),
+    mutationFn: ({ file, token }: { file: File; token: string | undefined }) =>
+      mediaRepository.upload(file, token!),
   });

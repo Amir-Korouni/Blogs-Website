@@ -8,7 +8,7 @@ import type { Editor as TinyMceEditor } from "tinymce";
 const TinyMCEEditor = () => {
   const editorRef = useRef<TinyMceEditor | null>(null);
 
-  const saveContent = () => {};
+  // const saveContent = () => {};
 
   const getContent = () => {
     const typedContent = editorRef.current?.getContent({

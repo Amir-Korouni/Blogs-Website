@@ -4,7 +4,6 @@ import { SiteHeader } from "@/entities/admin/site-header";
 import { AppSidebar } from "@/widgets/admin/app-sidebar";
 import AuthProtected from "@/shared/lib/auth/auth-Protected";
 import QueryProvider from "@/shared/lib/providers/QueryProvider";
-import { Toaster } from "@/shared/ui/sonner";
 
 type AdminType = {
   children: React.ReactNode;
@@ -30,7 +29,6 @@ export default async function AdminLayout({ children }: AdminType) {
 
           <main className="flex flex-1 flex-col">{children}</main>
         </SidebarInset>
-        <Toaster closeButton className="radius-50" />
       </SidebarProvider>
     </QueryProvider>
   );

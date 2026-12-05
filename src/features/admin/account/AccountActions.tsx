@@ -1,6 +1,15 @@
 import { Button } from "@/shared/ui/button";
 import { logout } from "@/shared/lib/auth/auth";
 import { Form } from "@base-ui/react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/shared/ui/dialog";
 
 const AccountActions = () => {
   return (
@@ -12,16 +21,27 @@ const AccountActions = () => {
         </h3>
       </div>
       <div className="w-full h-[50%] flex justify-center">
-        <Form>
-          <Button
-            formAction={logout}
-            variant={"outline"}
-            className="w-[20vw] cursor-pointer"
-            type="submit"
-          >
-            Logout
-          </Button>
-        </Form>
+        <Dialog>
+          <DialogTrigger render={<Button variant="outline">Logout</Button>} />
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Logout</DialogTitle>
+              <DialogDescription>
+                Do you want to logout from your Profile?
+              </DialogDescription>
+            </DialogHeader>
+            <div className="-mx-4  max-h-[50vh]  px-4">
+              <p className="mb-4 leading-normal">
+                We look forward to seeing you again.
+              </p>
+            </div>
+            <DialogFooter>
+              <Form action={logout}>
+                <Button type="submit">Logout</Button>
+              </Form>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

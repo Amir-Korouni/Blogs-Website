@@ -36,8 +36,8 @@ import { notificationManager } from "@/shared/lib/notifications/notifications";
 import { ApiError } from "@/shared/lib/error/api.error";
 import axios from "axios";
 import { Textarea } from "@/shared/ui/textarea";
-import createPostSchema from "@/features/create-post/model/craete.schema";
 import EditorClient from "./EditorClient.tsx";
+import createPostSchema from "@/features/dashboard/craete.schema";
 
 export function CreatePostsAdmin() {
   type EditPostFormInput = z.input<typeof createPostSchema>;
@@ -76,7 +76,6 @@ export function CreatePostsAdmin() {
           Authorization: `Bearer ${session?.user?.accessToken}`,
         },
       });
-      console.log("API response:", response);
       notificationManager.success("Post Created", "Post successfully created.");
       router.replace("/dashboard");
     } catch (error) {
@@ -166,7 +165,7 @@ export function CreatePostsAdmin() {
               )}
             />
 
-            <Controller
+            {/* <Controller
               name="content"
               control={form.control}
               render={({ field, fieldState }) => (
@@ -180,8 +179,8 @@ export function CreatePostsAdmin() {
                   )}
                 </Field>
               )}
-            />
-            {/* <Controller
+            /> */}
+            <Controller
               name="content"
               control={form.control}
               render={({ field }) => (
@@ -191,7 +190,7 @@ export function CreatePostsAdmin() {
                   {...field}
                 />
               )}
-            /> */}
+            />
 
             <Controller
               name="excerpt"

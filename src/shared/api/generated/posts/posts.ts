@@ -673,7 +673,7 @@ export const postsControllerGetAllPostsForAdmin = (
   options?: SecondParameter<typeof customInstance>,
   signal?: AbortSignal,
 ) => {
-  return customInstance<PaginatedPost>(
+  return customInstance<infiniteResponse>(
     { url: `/posts/admin/all`, method: "GET", params, signal },
     { ...options },
   );

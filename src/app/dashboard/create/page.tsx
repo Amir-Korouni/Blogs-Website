@@ -1,4 +1,4 @@
-import { CreatePosts } from "@/features/create-post/ui/CreatedForm";
+import { CreatePosts } from "@/features/dashboard/CreatedForm";
 
 const CreatePost = () => {
   return (

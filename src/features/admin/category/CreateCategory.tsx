@@ -41,34 +41,31 @@ export function CreateCategory({ accessToken }: useQueryAuth) {
 
   const queryClient = useQueryClient();
 
-  const {
-    mutate: CreateCategory,
-    isPending,
-    isError,
-  } = useCategoriesControllerCreateCategory({
-    request: {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    },
-    mutation: {
-      onSuccess: () => {
-        notificationManager.success(
-          "Category Created",
-          "Category create successfully.",
-        );
-        queryClient.invalidateQueries({
-          queryKey: ["/categories"],
-        });
+  const { mutate: CreateCategory, isPending } =
+    useCategoriesControllerCreateCategory({
+      request: {
+        headers: { Authorization: `Bearer ${accessToken}` },
       },
+      mutation: {
+        onSuccess: () => {
+          notificationManager.success(
+            "Category Created",
+            "Category create successfully.",
+          );
+          queryClient.invalidateQueries({
+            queryKey: ["/categories"],
+          });
+        },
 
-      onError: (error: Error) => {
-        const appError = new ApiError(
-          new Error(error.message ?? "failed to Create Category."),
-        );
+        onError: (error: Error) => {
+          const appError = new ApiError(
+            new Error(error.message ?? "failed to Create Category."),
+          );
 
-        notificationManager.error("Fail", appError.displayMessage);
+          notificationManager.error("Fail", appError.displayMessage);
+        },
       },
-    },
-  });
+    });
   function onSubmit(data: z.infer<typeof formSchema>) {
     CreateCategory({
       data: data,
@@ -119,7 +116,7 @@ export function CreateCategory({ accessToken }: useQueryAuth) {
             Reset
           </Button>
           <Button type="submit" form="form-rhf-demo">
-            Craete Category
+            {isPending ? "Creating..." : "Craete Category"}
           </Button>
         </Field>
       </CardFooter>

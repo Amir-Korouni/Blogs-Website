@@ -22,11 +22,20 @@ import { ApiError } from "@/shared/lib/error/api.error";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
 import { useSession } from "next-auth/react";
+import { useUploadMedia } from "@/features/media/api/useUploadMedia";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/ui/select";
 
 const formSchema = z.object({
   title: z.string().min(5).max(200),
   content: z.string().min(1),
   excerpt: z.string().min(5),
+  status: z.enum(["draft", "published"]),
   categoryId: z.coerce.number().min(1),
   tagIds: z.array(z.number()),
   coverMediaId: z.number().min(1).optional(),
@@ -39,12 +48,20 @@ type EditPostsType = {
 export const EditPosts = ({ id }: EditPostsType) => {
   type EditPostFormInput = z.input<typeof formSchema>;
   type EditPostFormValues = z.output<typeof formSchema>;
+
+  const [selectedCover, setSelectedCover] = React.useState<File | null>(null);
+
+  const [coverPreview, setCoverPreview] = React.useState<string | null>(null);
+
+  const { mutateAsync: uploadMedia, isPending } = useUploadMedia();
+
   const form = useForm<EditPostFormInput, any, EditPostFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       title: "",
       content: "",
       excerpt: "",
+      status: "draft",
       categoryId: 1,
       tagIds: [],
       coverMediaId: undefined,
@@ -53,19 +70,35 @@ export const EditPosts = ({ id }: EditPostsType) => {
 
   const router = useRouter();
   const { data: session } = useSession();
-  async function onSubmit(data: z.infer<typeof formSchema>) {
+  async function onSubmit(data: EditPostFormValues) {
     try {
-      console.log("Updating data:", data);
+      let coverMediaId = data.coverMediaId;
 
-      const response = await postsControllerUpdatePost(id, data, {
-        headers: {
-          Authorization: `Bearer ${session?.user?.accessToken}`,
+      // Upload only when a new image is selected
+      if (selectedCover) {
+        const uploadedMedia = await uploadMedia({
+          file: selectedCover,
+          token: session?.user?.accessToken,
+        });
+
+        coverMediaId = uploadedMedia.data.id;
+      }
+
+      await postsControllerUpdatePost(
+        id,
+        {
+          ...data,
+          coverMediaId,
         },
-      });
+        {
+          headers: {
+            Authorization: `Bearer ${session?.user?.accessToken}`,
+          },
+        },
+      );
 
-      console.log("API response:", response);
+      notificationManager.success("Post Updated", "Post successfully updated.");
 
-      notificationManager.success("Post Updated", "Post successfully Updated.");
       router.replace("/admin/posts");
     } catch (error) {
       console.error("Failed to update post:", error);
@@ -129,7 +162,6 @@ export const EditPosts = ({ id }: EditPostsType) => {
               )}
             />
 
-            {/* Excerpt */}
             <Controller
               name="excerpt"
               control={form.control}
@@ -142,6 +174,32 @@ export const EditPosts = ({ id }: EditPostsType) => {
                     placeholder="Short post summary..."
                     aria-invalid={fieldState.invalid}
                   />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+
+            <Controller
+              name="status"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel>Post Status</FieldLabel>
+
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      <SelectItem value="draft">Draft</SelectItem>
+                      <SelectItem value="published">Published</SelectItem>
+                      <SelectItem value="archived">Archived</SelectItem>
+                    </SelectContent>
+                  </Select>
+
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
                   )}
@@ -198,33 +256,36 @@ export const EditPosts = ({ id }: EditPostsType) => {
               )}
             />
 
-            <Controller
-              name="coverMediaId"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="post-cover">
-                    Cover Media ID (Optional)
-                  </FieldLabel>
-                  <Input
-                    id="post-cover"
-                    type="number"
-                    min={1}
-                    placeholder="Enter media ID..."
-                    value={field.value ?? ""}
-                    onChange={(event) => {
-                      const value = event.target.value;
+            <Field>
+              <FieldLabel htmlFor="post-cover">Cover Image</FieldLabel>
 
-                      field.onChange(value === "" ? undefined : Number(value));
-                    }}
-                    aria-invalid={fieldState.invalid}
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
+              <Input
+                id="post-cover"
+                type="file"
+                accept="image/*"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+
+                  if (!file) return;
+
+                  setSelectedCover(file);
+
+                  setCoverPreview((previous) => {
+                    if (previous) URL.revokeObjectURL(previous);
+
+                    return URL.createObjectURL(file);
+                  });
+                }}
+              />
+
+              {coverPreview && (
+                <img
+                  src={coverPreview}
+                  alt="Cover preview"
+                  className="mt-3 w-full max-w-md aspect-video object-cover rounded-lg"
+                />
               )}
-            />
+            </Field>
           </FieldGroup>
         </form>
       </CardContent>
@@ -235,8 +296,8 @@ export const EditPosts = ({ id }: EditPostsType) => {
             Reset
           </Button>
 
-          <Button type="submit" form="form-rhf-demo">
-            Update Post
+          <Button type="submit" form="form-rhf-demo" disabled={isPending}>
+            {isPending ? "Uploading..." : "Update Post"}
           </Button>
         </Field>
       </CardFooter>

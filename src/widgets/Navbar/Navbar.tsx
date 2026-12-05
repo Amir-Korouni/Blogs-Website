@@ -22,6 +22,14 @@ const Navbar = () => {
           <section className="w-[30vw] flex justify-between items-center">
             <NavLinks />
             <section className="flex gap-5">
+              {!session?.user && (
+                <Link
+                  href={signInUp.Signin.href}
+                  className="w-[80px] h-[40px] duration-200 bg-[#2563EB] hover:bg-[#1D4ED8] rounded-[10px] flex justify-center items-center"
+                >
+                  <h3>{signInUp.Signin.name}</h3>
+                </Link>
+              )}
               {session?.user.role === "user" && (
                 <Link
                   href="/dashboard"
@@ -44,14 +52,6 @@ const Navbar = () => {
                 </Link>
               )}
 
-              {!session?.user && (
-                <Link
-                  href={signInUp.Signin.href}
-                  className="w-[80px] h-[40px] duration-200 bg-[#2563EB] hover:bg-[#1D4ED8] rounded-[10px] flex justify-center items-center"
-                >
-                  <h3>{signInUp.Signin.name}</h3>
-                </Link>
-              )}
               <ThemeToggle />
             </section>
           </section>

@@ -1,3 +1,4 @@
+"use client";
 import PostCard from "./PostCard";
 import { Posts } from "@/shared/Types/general.type";
 
