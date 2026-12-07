@@ -310,7 +310,7 @@ export const categoriesControllerGetCategory = (
   options?: SecondParameter<typeof customInstance>,
   signal?: AbortSignal,
 ) => {
-  return customInstance<void>(
+  return customInstance<Category>(
     { url: `/categories/${id}`, method: "GET", signal },
     { ...options },
   );

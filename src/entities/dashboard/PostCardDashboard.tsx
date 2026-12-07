@@ -125,16 +125,30 @@ const PostCardDashboard = ({ post }: PostCardProps) => {
 
       <CardFooter className="flex flex-col gap-4 border-t border-border px-5 py-4">
         <div className="flex w-full items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
-              {post.author.username.charAt(0).toUpperCase()}
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-border bg-primary/15">
+              {post.author.avatarMedia?.id ? (
+                <Image
+                  src={`http://localhost:3002/media/${post.author.avatarMedia.id}/access`}
+                  alt={post.author.username}
+                  fill
+                  unoptimized
+                  sizes="40px"
+                  className="object-cover"
+                />
+              ) : (
+                <span>{post.author.username.charAt(0).toUpperCase()}</span>
+              )}
             </div>
 
-            <span className="truncate text-sm font-medium">
-              {post.author.username}
-            </span>
-          </div>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <span className="truncate text-sm font-semibold">
+                {post.author.username}
+              </span>
 
+              <span className="text-xs text-muted-foreground">Author</span>
+            </div>
+          </div>
           <time
             dateTime={post.createdAt}
             className="shrink-0 text-xs text-muted-foreground"

@@ -24,7 +24,13 @@ import {
 import { Input } from "../../../shared/ui/input";
 import { Button } from "../../../shared/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTagControllerUpdateTag } from "@/shared/api/generated";
+import {
+  useTagControllerGetTag,
+  useTagControllerUpdateTag,
+} from "@/shared/api/generated";
+import React from "react";
+import { ApiError } from "@/shared/lib/error/api.error";
+import { notificationManager } from "@/shared/lib/notifications/notifications";
 
 const formSchema = z.object({
   tag: z.string().min(5).max(32),
@@ -35,12 +41,24 @@ type EditTagsType = {
 };
 
 export function EditTags({ tagId }: EditTagsType) {
+  const { data: tagData } = useTagControllerGetTag(tagId);
+
+  console.log(tagData);
+  
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       tag: "",
     },
   });
+
+  const { reset } = form;
+  React.useEffect(() => {
+    if (!tagData) return;
+    reset({
+      tag: tagData.name,
+    });
+  }, [tagData, reset]);
 
   const { data: session } = useSession();
   const queryClient = useQueryClient();
@@ -54,15 +72,24 @@ export function EditTags({ tagId }: EditTagsType) {
     },
     mutation: {
       onSuccess: () => {
-        toast.success("update a tag successfully.");
+        notificationManager.success(
+          "Category Updated",
+          "Category successfully Updated.",
+        );
         queryClient.invalidateQueries({
           queryKey: ["/tags"],
         });
         router.push("/admin/tags");
       },
-      onError: (error) => {
-        console.error("Failed to update post:", error);
-        toast.error("Failed to update tag.");
+      onError: (error: Error) => {
+        const appError = new ApiError(
+          new Error(error.message ?? "Update Category failed."),
+        );
+
+        notificationManager.error(
+          "Update Category Failed",
+          appError.displayMessage,
+        );
       },
     },
   });

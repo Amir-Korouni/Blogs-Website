@@ -8,7 +8,7 @@ const NavLinks = () => {
   const pathname = usePathname();
   return (
     <>
-      <ul className="w-[55%] flex justify-between items-center">
+      <ul className="w-[60%] flex justify-between items-center gap-5">
         {navLinks.map((item) => (
           <li key={item.href}>
             <Link

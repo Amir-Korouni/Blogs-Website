@@ -16,7 +16,10 @@ import {
 } from "@/shared/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { useRouter } from "next/navigation";
-import { postsControllerUpdatePost } from "@/shared/api/generated";
+import {
+  postsControllerUpdatePost,
+  usePostsControllerGetPost,
+} from "@/shared/api/generated";
 import { notificationManager } from "@/shared/lib/notifications/notifications";
 import { ApiError } from "@/shared/lib/error/api.error";
 import { Input } from "@/shared/ui/input";
@@ -43,17 +46,22 @@ const formSchema = z.object({
 
 type EditPostsType = {
   id: number;
+  redirectTo: string;
 };
 
 export const EditPosts = ({ id }: EditPostsType) => {
-  type EditPostFormInput = z.input<typeof formSchema>;
-  type EditPostFormValues = z.output<typeof formSchema>;
+  const { data: post } = usePostsControllerGetPost(Number(id));
+
+  console.log(post);
 
   const [selectedCover, setSelectedCover] = React.useState<File | null>(null);
 
   const [coverPreview, setCoverPreview] = React.useState<string | null>(null);
 
   const { mutateAsync: uploadMedia, isPending } = useUploadMedia();
+
+  type EditPostFormInput = z.input<typeof formSchema>;
+  type EditPostFormValues = z.output<typeof formSchema>;
 
   const form = useForm<EditPostFormInput, any, EditPostFormValues>({
     resolver: zodResolver(formSchema),
@@ -62,11 +70,25 @@ export const EditPosts = ({ id }: EditPostsType) => {
       content: "",
       excerpt: "",
       status: "draft",
-      categoryId: 1,
+      categoryId: 0,
       tagIds: [],
-      coverMediaId: undefined,
+      coverMediaId: 0,
     },
   });
+  const { reset } = form;
+  React.useEffect(() => {
+    if (!post) return;
+
+    reset({
+      title: post.title,
+      content: post.content,
+      excerpt: post.excerpt,
+      status: post.status,
+      categoryId: post.category.id,
+      tagIds: post.tags.map((tag) => tag.id),
+      coverMediaId: post.coverMedia?.id ?? 0,
+    });
+  }, [post, reset]);
 
   const router = useRouter();
   const { data: session } = useSession();
@@ -196,7 +218,6 @@ export const EditPosts = ({ id }: EditPostsType) => {
                     <SelectContent>
                       <SelectItem value="draft">Draft</SelectItem>
                       <SelectItem value="published">Published</SelectItem>
-                      <SelectItem value="archived">Archived</SelectItem>
                     </SelectContent>
                   </Select>
 
@@ -214,11 +235,12 @@ export const EditPosts = ({ id }: EditPostsType) => {
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="post-category">Category ID</FieldLabel>
                   <Input
+                    {...field}
                     id="post-category"
                     type="number"
                     min={1}
-                    onChange={field.onChange}
-                    aria-invalid={fieldState.invalid}
+                    value={field.value}
+                    onChange={(e) => field.onChange(Number(e.target.value))}
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -236,7 +258,7 @@ export const EditPosts = ({ id }: EditPostsType) => {
                   <Input
                     id="post-tags"
                     placeholder="Example: 1, 2, 3"
-                    value={field.value.join(", ")}
+                    // value={field.value.join(", ")}
                     onChange={(event) => {
                       const ids = event.target.value
                         .split(",")
@@ -292,7 +314,26 @@ export const EditPosts = ({ id }: EditPostsType) => {
 
       <CardFooter>
         <Field orientation="horizontal">
-          <Button type="button" variant="outline" onClick={() => form.reset()}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              if (!post) return;
+
+              form.reset({
+                title: post.title,
+                content: post.content,
+                excerpt: post.excerpt,
+                status: post.status,
+                categoryId: post.category.id,
+                tagIds: post.tags.map((tag) => tag.id),
+                coverMediaId: post.coverMedia?.id,
+              });
+
+              setSelectedCover(null);
+              setCoverPreview(null);
+            }}
+          >
             Reset
           </Button>
 

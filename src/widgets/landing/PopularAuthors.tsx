@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Mail, ArrowUpRight, FileText, GitBranch } from "lucide-react";
+import { bestAuthors } from "@/shared/Types/general.type";
+import { getMediaAccessUrl } from "@/entities/media/lib/getMediaAccessUrl";
 
 export type PopularAuthor = {
   id: string | number;
@@ -19,7 +21,7 @@ export type PopularAuthor = {
 };
 
 type PopularAuthorsProps = {
-  authors: PopularAuthor[];
+  authors: bestAuthors[];
 };
 
 const avatarBackgrounds = [
@@ -88,9 +90,13 @@ const PopularAuthors = ({ authors }: PopularAuthorsProps) => {
                       sm:w-48
                     `}
                   >
-                    {author.avatarUrl ? (
+                    {author.avatarMedia?.path ? (
                       <Image
-                        src={author.avatarUrl}
+                        src={
+                          (author.avatarMedia ?? author.avatarMedia)
+                            ? getMediaAccessUrl(author.avatarMedia.id)
+                            : "/default-avatar.png"
+                        }
                         alt={`${author.username}'s profile picture`}
                         fill
                         unoptimized
@@ -105,7 +111,7 @@ const PopularAuthors = ({ authors }: PopularAuthorsProps) => {
                   </div>
 
                   {/* Email Button */}
-                  {author.email && (
+                  {/* {author.email && (
                     <a
                       href={`mailto:${author.email}`}
                       aria-label={`Email ${author.username}`}
@@ -133,7 +139,7 @@ const PopularAuthors = ({ authors }: PopularAuthorsProps) => {
                     >
                       <Mail size={19} />
                     </a>
-                  )}
+                  )} */}
                 </div>
 
                 {/* Author Information */}
@@ -142,72 +148,14 @@ const PopularAuthors = ({ authors }: PopularAuthorsProps) => {
                     <h3 className="text-lg font-bold transition-colors duration-300 group-hover:text-primary">
                       {author.username}
                     </h3>
-
-                    {author.role && (
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {author.role}
-                      </p>
-                    )}
-                  </div>
-
-                  {author.bio && (
-                    <p className="line-clamp-2 min-h-10 max-w-56 text-sm leading-5 text-muted-foreground">
-                      {author.bio}
-                    </p>
-                  )}
-
-                  {/* Social Links */}
-                  <div className="flex h-9 items-center justify-center gap-6">
-                    {author.socials?.instagram && (
-                      <a
-                        href={author.socials.instagram}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${author.username} on Instagram`}
-                        className="text-muted-foreground transition-colors hover:text-primary"
-                      >
-                        <Link href={"www.google.com"}>Instagram</Link>
-                      </a>
-                    )}
-
-                    {author.socials?.twitter && (
-                      <a
-                        href={author.socials.twitter}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${author.username} on Twitter`}
-                        className="text-muted-foreground transition-colors hover:text-primary"
-                      >
-                        <Link href={"www.google.com"}>Twiter</Link>
-                      </a>
-                    )}
-
-                    {author.socials?.github && (
-                      <a
-                        href={author.socials.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${author.username} on GitHub`}
-                        className="text-muted-foreground transition-colors hover:text-primary"
-                      >
-                        <GitBranch size={19} />
-                      </a>
-                    )}
-                  </div>
-
-                  {/* Published Posts */}
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <FileText size={15} className="text-primary" />
-
                     <span>
-                      {author.postCount} Published{" "}
-                      {author.postCount === 1 ? "Post" : "Posts"}
+                      {author.articleCount} Published{" "}
+                      {author.articleCount === 1 ? "Post" : "Posts"}
                     </span>
                   </div>
 
-                  {/* View Posts Button */}
                   <Link
-                    href={author.postsHref}
+                    href={`/posts?authorId=${String(author.id)}`}
                     className="
                       mt-2
                       inline-flex

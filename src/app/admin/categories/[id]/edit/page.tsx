@@ -21,7 +21,6 @@ const EditPage = async ({ params }: EditCategoryPage) => {
             <EditCategory
               accessToken={session?.user.accessToken}
               categoryId={id}
-              initialName={"category"}
             />
           </div>
         </div>

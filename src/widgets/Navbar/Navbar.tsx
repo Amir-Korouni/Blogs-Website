@@ -6,10 +6,15 @@ import MobileNav from "./MobileNav";
 import { signInUp } from "@/shared/config/navigation.config";
 import { useSession } from "next-auth/react";
 import { useScrolled } from "@/shared/hooks/useScrolled";
+import { ArrowUpRight, UserRound } from "lucide-react";
 
 const Navbar = () => {
   const scrolled = useScrolled(400);
   const { data: session, status } = useSession();
+
+  const user = session?.user;
+
+  const dashboardHref = user?.role === "admin" ? "/admin" : "/dashboard";   
   return (
     <>
       <nav
@@ -19,36 +24,81 @@ const Navbar = () => {
           <section>
             <h2>DEVLOG</h2>
           </section>
-          <section className="w-[30vw] flex justify-between items-center">
+          <section className="w-[50vw] sm:w-[30vw] flex justify-center items-center">
             <NavLinks />
-            <section className="flex gap-5">
-              {!session?.user && (
+          </section>
+          <section className="w-[10vw] flex justify-between items-center">
+            <section className="flex items-center gap-5">
+              {!user && status !== "loading" && (
                 <Link
                   href={signInUp.Signin.href}
-                  className="w-[80px] h-[40px] duration-200 bg-[#2563EB] hover:bg-[#1D4ED8] rounded-[10px] flex justify-center items-center"
+                  className="
+                    flex h-10 items-center justify-center
+                    rounded-lg bg-[#2563EB] px-5
+                    text-sm font-semibold
+                    transition-colors hover:bg-[#1D4ED8]
+                  "
                 >
-                  <h3>{signInUp.Signin.name}</h3>
-                </Link>
-              )}
-              {session?.user.role === "user" && (
-                <Link
-                  href="/dashboard"
-                  className="w-[80px] h-[40px] duration-200 bg-[#2563EB] hover:bg-[#1D4ED8] rounded-[10px] flex justify-center items-center"
-                >
-                  <h3 className="w-full text-[clamp(0.5rem,0.8vw,1rem)] text-center">
-                    {session.user.name}
-                  </h3>
+                  {signInUp.Signin.name}
                 </Link>
               )}
 
-              {session?.user.role === "admin" && (
+              {user && (
                 <Link
-                  href="/admin"
-                  className="w-auto h-[40px] duration-200 bg-[#2563EB] hover:bg-[#1D4ED8] rounded-[10px] flex justify-center items-center"
+                  href={dashboardHref}
+                  className="
+                  group flex items-center gap-3
+                  rounded-xl border border-white/10
+                  bg-white/5 px-3 py-2
+                  transition-all duration-300
+                  hover:border-primary/50
+                  hover:bg-white/10
+                  "
                 >
-                  <h3>
-                    {session.user.name}({session.user.role})
-                  </h3>
+                  <div
+                    className="
+                    flex h-10 w-10 shrink-0
+                    items-center justify-center
+                    overflow-hidden rounded-full
+                    border-2 border-primary/50
+                    bg-primary/20
+                  "
+                  >
+                    {user.image ? (
+                      <img
+                      src={`http://localhost:3002/media/${user.avatar?.id}/access`}
+                        alt={`${user.name}'s profile`}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-sm font-bold text-white">
+                        {user.name?.charAt(0).toUpperCase() || (
+                          <UserRound size={20} />
+                        )}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col items-start">
+                    <span className="max-w-32 truncate text-sm font-semibold">
+                      {user.name || "User"}
+                    </span>
+
+                    <span className="text-xs capitalize text-gray-400">
+                      {user.role || "Member"}
+                    </span>
+                  </div>
+
+                  <ArrowUpRight
+                    size={16}
+                    className="
+              text-gray-400
+              transition-all duration-300
+              group-hover:-translate-y-0.5
+              group-hover:translate-x-0.5
+              group-hover:text-primary
+            "
+                  />
                 </Link>
               )}
 

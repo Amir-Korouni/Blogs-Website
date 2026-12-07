@@ -462,7 +462,7 @@ export const usersControllerGetUser = (
   options?: SecondParameter<typeof customInstance>,
   signal?: AbortSignal,
 ) => {
-  return customInstance<void>(
+  return customInstance<User>(
     { url: `/users/${id}`, method: "GET", signal },
     { ...options },
   );

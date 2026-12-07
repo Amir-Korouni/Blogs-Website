@@ -20,7 +20,13 @@ import { Input } from "@/shared/ui/input";
 import { useQueryClient } from "@tanstack/react-query";
 import { Form } from "@base-ui/react";
 import { useRouter } from "next/navigation";
-import { useUsersControllerUpdateUser } from "@/shared/api/generated";
+import {
+  useUsersControllerGetUser,
+  useUsersControllerUpdateUser,
+} from "@/shared/api/generated";
+import { useSession } from "next-auth/react";
+import { notificationManager } from "@/shared/lib/notifications/notifications";
+import { ApiError } from "@/shared/lib/error/api.error";
 
 const formSchema = z.object({
   username: z
@@ -55,6 +61,15 @@ type FormInput = z.input<typeof formSchema>;
 type FormOutput = z.output<typeof formSchema>;
 
 export function EditUser({ userId, accessToken }: editUserType) {
+  const { data: session } = useSession();
+  const { data: user } = useUsersControllerGetUser(Number(userId), {
+    request: {
+      headers: { Authorization: `Bearer ${session?.user?.accessToken}` },
+    },
+  });
+  console.log(user);
+  
+
   const form = useForm<FormInput, undefined, FormOutput>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -65,6 +80,15 @@ export function EditUser({ userId, accessToken }: editUserType) {
     },
   });
 
+  const { reset } = form;
+  React.useEffect(() => {
+    if (!user) return;
+    reset({
+      username: user.username,
+      email: user.email,
+    });
+  }, [user, reset]);
+
   const queryClient = useQueryClient();
   const router = useRouter();
 
@@ -74,17 +98,25 @@ export function EditUser({ userId, accessToken }: editUserType) {
     },
     mutation: {
       onSuccess() {
-        toast.success("Edit users was successfully");
-        console.log("Edit users was successfully");
+        notificationManager.success(
+          "User was Updated",
+          "User was successfully Updated.",
+        );
         queryClient.invalidateQueries({
           queryKey: ["/users"],
         });
         router.push("/admin/users");
       },
 
-      onError() {
-        toast.error("Faild to add users.");
-        console.log("Faild to add users.");
+      onError: (error: Error) => {
+        const appError = new ApiError(
+          new Error(error.message ?? "Update User failed."),
+        );
+
+        notificationManager.error(
+          "Update User Failed",
+          appError.displayMessage,
+        );
       },
     },
   });
@@ -172,8 +204,6 @@ export function EditUser({ userId, accessToken }: editUserType) {
                 </Field>
               )}
             />
-
-           
           </FieldGroup>
         </Form>
       </CardContent>

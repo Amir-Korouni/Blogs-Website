@@ -1,4 +1,4 @@
-import { EditDashboardPosts } from "@/features/dashboard/EditDashboardPosts";
+import { EditPosts } from "@/features/admin/posts/EditForm";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -28,7 +28,7 @@ const Page = async ({ params }: EditPostsType) => {
             </h2>
           </div>
           <div className="w-full px-10">
-            <EditDashboardPosts id={postId} />
+            <EditPosts id={postId} redirectTo="/dashboard" />
           </div>
         </div>
       </div>

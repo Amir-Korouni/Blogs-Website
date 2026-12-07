@@ -81,3 +81,15 @@ export type PaginatedUser = {
   items: User[];
   total: number;
 };
+
+export type bestAuthors = {
+  articleCount: number;
+  avatarMedia: {
+    id: number;
+    filename?: string;
+    path?: string;
+  } | null;
+  id: number;
+  username: string;
+};
+

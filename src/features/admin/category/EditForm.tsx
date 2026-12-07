@@ -18,7 +18,10 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useCategoriesControllerUpdateCategory } from "@/shared/api/generated";
+import {
+  useCategoriesControllerGetCategory,
+  useCategoriesControllerUpdateCategory,
+} from "@/shared/api/generated";
 import { notificationManager } from "@/shared/lib/notifications/notifications";
 import { ApiError } from "@/shared/lib/error/api.error";
 
@@ -32,25 +35,27 @@ const formSchema = z.object({
 type EditCategoryProps = {
   accessToken: string | undefined;
   categoryId: number;
-  initialName: string;
 };
 
-export function EditCategory({
-  accessToken,
-  categoryId,
-  initialName,
-}: EditCategoryProps) {
+export function EditCategory({ accessToken, categoryId }: EditCategoryProps) {
+  const { data: category } = useCategoriesControllerGetCategory(categoryId);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: initialName,
+      name: "",
     },
   });
-
+  const { reset } = form;
   React.useEffect(() => {
-    form.reset({ name: initialName });
-  }, [initialName, form]);
+    if (!category) return;
+    reset({
+      name: category.name,
+    });
+  }, [category, reset]);
+
   const queryClient = useQueryClient();
+
   const { mutate: updateCategory, isPending } =
     useCategoriesControllerUpdateCategory({
       request: {
@@ -113,9 +118,7 @@ export function EditCategory({
                     id="category-name"
                     placeholder="Category name..."
                     autoComplete="off"
-                    aria-invalid={fieldState.invalid}
                   />
-
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
                   )}
@@ -130,7 +133,7 @@ export function EditCategory({
         <Button
           type="button"
           variant="outline"
-          onClick={() => form.reset({ name: initialName })}
+          onClick={() => form.reset({ name: category?.name })}
         >
           Reset
         </Button>

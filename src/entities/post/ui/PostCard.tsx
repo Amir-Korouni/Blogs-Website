@@ -7,12 +7,13 @@ import {
   CardTitle,
 } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
-import type { Posts } from "@/shared/Types/general.type";
-import { Heart, Bookmark } from "lucide-react";
+import type { Posts, User } from "@/shared/Types/general.type";
+import { Heart, Bookmark, UserRound } from "lucide-react";
 import Image from "next/image";
 
 type PostCardProps = {
   post: Posts;
+  user?: User;
 };
 
 const PostCard = ({ post }: PostCardProps) => {
@@ -22,6 +23,8 @@ const PostCard = ({ post }: PostCardProps) => {
     day: "numeric",
   }).format(new Date(post.createdAt));
 
+  console.log("Author:", post.author);
+  console.log("Avatar:", post.author.avatarMedia);
   return (
     <Card className="w-full min-w-0 h-[600px] group flex flex-col overflow-hidden bg-card text-foreground rounded-xl border border-border transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
       <div className="group/image relative w-full aspect-video overflow-hidden">
@@ -83,14 +86,34 @@ const PostCard = ({ post }: PostCardProps) => {
 
       <CardFooter className="flex flex-col gap-4 border-t border-border px-5 py-4">
         <div className="flex w-full items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
-              {post.author.username.charAt(0).toUpperCase()}
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-border bg-primary/15">
+              {post.author.avatarMedia?.id ? (
+                <Image
+                  src={`http://localhost:3002/media/${post.author.avatarMedia.id}/access`}
+                  alt={post.author.username}
+                  fill
+                  unoptimized
+                  sizes="40px"
+                  className="object-cover"
+                />
+              ) : (
+                <span className="text-sm font-bold text-white">
+                  {post.author?.username.charAt(0).toUpperCase() || (
+                    <UserRound size={20} />
+                  )}
+                </span>
+              )}
+
             </div>
 
-            <span className="truncate text-sm font-medium">
-              {post.author.username}
-            </span>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <span className="truncate text-sm font-semibold">
+                {post.author.username}
+              </span>
+
+              <span className="text-xs text-muted-foreground">Author</span>
+            </div>
           </div>
 
           <time

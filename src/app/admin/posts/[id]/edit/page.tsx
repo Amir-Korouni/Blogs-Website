@@ -28,7 +28,7 @@ const Page = async ({ params }: EditPostsType) => {
             </h2>
           </div>
           <div className="w-full px-10">
-            <EditPosts id={postId} />
+            <EditPosts id={postId} redirectTo="/admin/posts"/>
           </div>
         </div>
       </div>

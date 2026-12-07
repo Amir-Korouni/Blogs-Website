@@ -302,7 +302,7 @@ export const tagControllerGetTag = (
   options?: SecondParameter<typeof customInstance>,
   signal?: AbortSignal,
 ) => {
-  return customInstance<void>(
+  return customInstance<Tag>(
     { url: `/tags/${id}`, method: "GET", signal },
     { ...options },
   );
