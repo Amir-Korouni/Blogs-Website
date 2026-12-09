@@ -20,78 +20,82 @@ import { useActionState, useState } from "react";
 import { signInUp } from "@/shared/config/navigation.config";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { toast } from "sonner";
 import { notificationManager } from "@/shared/lib/notifications/notifications";
 import { ApiError } from "@/shared/lib/error/api.error";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
-  const initialState: signinState = { errors: {}, message: null };
-  const [state, formAction, isPending] = useActionState(
-    SigninValidation,
-    initialState,
-  );
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPass, setShowPass] = useState<boolean>(false);
 
   const route = useRouter();
 
-  const handleSubmit = async (formData: FormData) => {
-    setIsSubmitting(true);
+  const initialState: signinState = {
+    errors: {},
+    message: null,
+  };
+
+  const loginAction = async (
+    prevState: signinState,
+    formData: FormData,
+  ): Promise<signinState> => {
+    const validation = SigninValidation(prevState, formData);
+
+    if (
+      Object.values(validation.errors ?? {}).some(
+        (errors) => errors && errors.length > 0,
+      )
+    ) {
+      return validation;
+    }
 
     try {
-      const email = formData.get("email");
-      const password = formData.get("password");
-
-      if (typeof email !== "string" || typeof password !== "string") {
-        toast.error("Invalid form data");
-        return;
-      }
-
       const response = await signIn("credentials", {
-        email,
-        password,
+        email: formData.get("email"),
+        password: formData.get("password"),
         redirect: false,
       });
 
       if (!response || response.error) {
-        const appError = new ApiError(
-          new Error(response?.error ?? "Authentication failed"),
-        );
+        notificationManager.error("Login Error", "Invalid email or password.");
 
-        notificationManager.error("Login Error", appError.displayMessage);
-        return;
+        return {
+          errors: {},
+          message: "Authentication failed.",
+        };
       }
 
       notificationManager.success("Login Successful", "Welcome back!");
 
       route.replace("/");
+
+      return {
+        errors: {},
+        message: null,
+      };
     } catch (error) {
       const appError = new ApiError(
         error instanceof Error ? error : new Error(String(error)),
       );
 
       notificationManager.error("Login Error", appError.displayMessage);
-    } finally {
-      setIsSubmitting(false);
+
+      return {
+        errors: {},
+        message: appError.displayMessage,
+      };
     }
   };
+
+  const [state, formAction, isPending] = useActionState(
+    loginAction,
+    initialState,
+  );
   return (
     <form
-      action={async (formData) => {
-        const validationResult = await SigninValidation(initialState, formData);
-
-        if (
-          validationResult.errors?.email?.length ||
-          validationResult.errors?.password?.length
-        ) {
-          await formAction(formData);
-          return;
-        }
-        await handleSubmit(formData);
-      }}
+      action={formAction}
       className={cn("max-md:w-[100%] flex flex-col gap-8", className)}
       {...props}
     >
@@ -117,8 +121,8 @@ export function LoginForm({
             aria-describedby="input-email"
             className="h-[2.3rem]"
           />
-          <div id="input-password" aria-live="polite">
-            {state.errors?.password?.map((error) => (
+          <div id="input-email" aria-live="polite">
+            {state.errors?.email?.map((error) => (
               <p key={error} className="text-red-500">
                 {error}
               </p>
@@ -135,14 +139,29 @@ export function LoginForm({
               Forgot your password?
             </a>
           </div>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            required
-            aria-describedby="input-password"
-            className="h-[2.3rem]"
-          />
+          <div className="relative w-full">
+            <Input
+              id="password"
+              type={showPass ? "text" : "password"}
+              name="password"
+              required
+              aria-describedby="input-password"
+              className="pr-11"
+            />
+
+            <button
+              type="button"
+              onClick={() => setShowPass((prev) => !prev)}
+              className="absolute right-3 top-0 bottom-0 my-auto flex h-8 w-8 items-center justify-center"
+              tabIndex={-1}
+            >
+              {showPass ? (
+                <EyeIcon className="size-4" />
+              ) : (
+                <EyeOffIcon className="size-4" />
+              )}
+            </button>
+          </div>
           <div id="input-password" aria-live="polite">
             {state.errors?.password?.map((error) => (
               <p key={error} className="text-red-500">
@@ -153,7 +172,7 @@ export function LoginForm({
         </Field>
         <Field>
           <Button type="submit" aria-label="submit button">
-            {isPending || isSubmitting ? "Signing in..." : "Sign in"}
+            {isPending ? "Signing in..." : "Sign in"}
           </Button>
         </Field>
         <FieldSeparator>Or continue with</FieldSeparator>

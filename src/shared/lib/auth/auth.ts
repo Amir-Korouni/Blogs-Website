@@ -73,12 +73,6 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
   } catch (error) {
     console.log("========== REFRESH FAILED ==========");
     if (axios.isAxiosError(error)) {
-      console.error("Refresh Axios Error:", {
-        message: error.message,
-        status: error.response?.status,
-        data: error.response?.data,
-        url: error.config?.url,
-      });
       redirect("/signin");
     } else {
       console.error("Refresh Unknown Error:", error);

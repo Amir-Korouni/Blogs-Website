@@ -91,5 +91,5 @@ export type bestAuthors = {
   } | null;
   id: number;
   username: string;
+  email: string;
 };
-

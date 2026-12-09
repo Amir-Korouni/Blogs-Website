@@ -10,7 +10,6 @@ export type signinState = {
 
 export type signupState = {
   errors?: {
-    name?: string[];
     username?: string[];
     email?: string[];
     password?: string[];
@@ -25,22 +24,22 @@ const signinSchema = z.object({
   password: z
     .string("Please enter your password.")
     .min(8, "Password must be at least 8 characters long.")
-    .max(72), 
+    .max(72),
 });
 
-export async function SigninValidation(
-  prevState: signinState,
-  FormData: FormData,
-): Promise<signinState> {
+export function SigninValidation(
+  _prevState: signinState,
+  formData: FormData,
+): signinState {
   const validated = signinSchema.safeParse({
-    email: FormData.get("email"),
-    password: FormData.get("password"),
+    email: formData.get("email"),
+    password: formData.get("password"),
   });
 
   if (!validated.success) {
     return {
       errors: validated.error.flatten().fieldErrors,
-      message: "Missing Fields. Failed to Signin in DEVLOG.",
+      message: "Invalid fields. Failed to sign in.",
     };
   }
 
@@ -50,11 +49,11 @@ export async function SigninValidation(
   };
 }
 
-const signupSchema = z.object({
+export const signupSchema = z.object({
   username: z
     .string("Please enter a username.")
     .min(3, "username must be at least 3 characters long.")
-    .max(50, "username must not be at least 50 characters long."),
+    .max(50, "Username must be at most 50 characters long."),
   email: z
     .string("Please enter your email address.")
     .email("Please enter a valid email address.")
@@ -65,26 +64,3 @@ const signupSchema = z.object({
     .max(255),
 });
 
-export async function signupValidation(
-  prevState: signupState,
-  FormData: FormData,
-): Promise<signupState> {
-  const validated = signupSchema.safeParse({
-    name: FormData.get("name"),
-    username: FormData.get("username"),
-    email: FormData.get("email"),
-    password: FormData.get("password"),
-  });
-
-  if (!validated.success) {
-    return {
-      errors: validated.error.flatten().fieldErrors,
-      message: "Missing Fields. Failed to Signup DEVLOG.",
-    };
-  }
-
-  return {
-    errors: {},
-    message: null,
-  };
-}

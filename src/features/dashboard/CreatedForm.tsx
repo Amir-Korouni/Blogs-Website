@@ -3,7 +3,6 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "sonner";
 import * as z from "zod";
 
 import { Button } from "@/shared/ui/button";
@@ -31,6 +30,8 @@ import { useSession } from "next-auth/react";
 import {
   mediaControllerUpload,
   postsControllerCreatePost,
+  useCategoriesControllerGetCategories,
+  useTagControllerGetTags,
 } from "@/shared/api/generated";
 import { notificationManager } from "@/shared/lib/notifications/notifications";
 import { ApiError } from "@/shared/lib/error/api.error";
@@ -38,6 +39,7 @@ import axios from "axios";
 import { Textarea } from "@/shared/ui/textarea";
 import createPostSchema from "./craete.schema";
 import EditorClient from "../admin/posts/EditorClient.tsx";
+import { MultiSelect } from "@/shared/ui/MultiSelect";
 
 export function CreatePosts() {
   const form = useForm<
@@ -57,13 +59,15 @@ export function CreatePosts() {
     },
   });
 
-  const router = useRouter();
+  const { data: categories } = useCategoriesControllerGetCategories();
+  const { data: tags } = useTagControllerGetTags();
 
+  const router = useRouter();
   const [coverPreview, setCoverPreview] = React.useState<string | null>(null);
-  const [isUploading, setIsUploading] = React.useState(false);
+  const [isCreating, setIsCreating] = React.useState(false);
 
   const { data: session } = useSession();
-  async function onSubmit(data: z.output<typeof createPostSchema>) {
+  async function onSubmit(data: z.  output<typeof createPostSchema>) {
     try {
       if (!data.coverMediaId) {
         notificationManager.error(
@@ -77,14 +81,11 @@ export function CreatePosts() {
           Authorization: `Bearer ${session?.user?.accessToken}`,
         },
       });
+      
+
       notificationManager.success("Post Created", "Post successfully created.");
       router.replace("/dashboard");
     } catch (error) {
-      if (axios.isAxiosError(error)) {
-        console.log("Backend validation error:", error.response?.data);
-      } else {
-        console.error(error);
-      }
       const appError = new ApiError(
         new Error(
           error instanceof Error ? error.message : "Delete Post failed.",
@@ -97,7 +98,7 @@ export function CreatePosts() {
 
   const handleCoverUpload = async (file: File) => {
     try {
-      setIsUploading(true);
+      setIsCreating(true);
 
       const response = await mediaControllerUpload(
         { file },
@@ -128,7 +129,7 @@ export function CreatePosts() {
         console.error(error);
       }
     } finally {
-      setIsUploading(false);
+      setIsCreating(false);
     }
   };
 
@@ -143,7 +144,10 @@ export function CreatePosts() {
           id="form-rhf-demo"
           onSubmit={form.handleSubmit(onSubmit, (errors) => {
             console.log("Validation errors:", errors);
-            toast.error("Please check your form fields.");
+            notificationManager.error(
+              "Error",
+              "Please check your form fields.",
+            );
           })}
         >
           <FieldGroup>
@@ -166,7 +170,7 @@ export function CreatePosts() {
               )}
             />
 
-            <Controller
+            {/* <Controller
               name="content"
               control={form.control}
               render={({ field, fieldState }) => (
@@ -180,8 +184,8 @@ export function CreatePosts() {
                   )}
                 </Field>
               )}
-            />
-            {/* <Controller
+            /> */}
+            <Controller
               name="content"
               control={form.control}
               render={({ field }) => (
@@ -191,7 +195,7 @@ export function CreatePosts() {
                   {...field}
                 />
               )}
-            /> */}
+            />
 
             <Controller
               name="excerpt"
@@ -243,20 +247,28 @@ export function CreatePosts() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-rhf-demo-title">
-                    categortIds
-                  </FieldLabel>
-                  <Input
-                    {...field}
-                    id="form-rhf-demo-title"
-                    aria-invalid={fieldState.invalid}
-                    type="number"
-                    autoComplete="off"
-                    value={field.value ?? ""}
-                    onChange={(event) =>
-                      field.onChange(event.target.valueAsNumber)
-                    }
-                  />
+                  <FieldLabel>Category</FieldLabel>
+
+                  <Select
+                    value={field.value?.toString() ?? ""}
+                    onValueChange={(value) => field.onChange(Number(value))}
+                  >
+                    <SelectTrigger aria-invalid={fieldState.invalid}>
+                      <SelectValue placeholder="Select a category" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      {categories?.map((category) => (
+                        <SelectItem
+                          key={category.id}
+                          value={String(category.id)}
+                        >
+                          {category.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
                   )}
@@ -265,26 +277,19 @@ export function CreatePosts() {
             />
 
             <Controller
-              name="tagIds"
               control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-rhf-demo-title">tagsIds</FieldLabel>
-                  <Input
-                    type="text"
-                    onChange={(event) => {
-                      const ids = event.target.value
-                        .split(",")
-                        .filter((id) => id.trim() !== "")
-                        .map((id) => Number(id.trim()));
-
-                      field.onChange(ids);
-                    }}
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
+              name="tagIds"
+              render={({ field }) => (
+                <MultiSelect
+                  options={(tags ?? []).map((tag) => ({
+                    label: tag.name,
+                    value: String(tag.id),
+                  }))}
+                  value={field.value.map(String)}
+                  onValueChange={(values) => field.onChange(values.map(Number))}
+                  placeholder="Select tags"
+                  disabled={isCreating}
+                />
               )}
             />
 
@@ -298,7 +303,7 @@ export function CreatePosts() {
                   <Input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
-                    disabled={isUploading}
+                    disabled={isCreating}
                     onChange={(event) => {
                       const file = event.target.files?.[0];
 
@@ -308,7 +313,7 @@ export function CreatePosts() {
                     }}
                   />
 
-                  {isUploading && (
+                  {isCreating && (
                     <p className="text-sm text-muted-foreground">
                       Uploading image...
                     </p>
@@ -336,8 +341,8 @@ export function CreatePosts() {
           <Button type="button" variant="outline" onClick={() => form.reset()}>
             Reset
           </Button>
-          <Button type="submit" form="form-rhf-demo" disabled={isUploading}>
-            {isUploading ? "Uploading..." : "Create Post"}
+          <Button type="submit" form="form-rhf-demo" disabled={isCreating}>
+            {isCreating ? "Creating..." : "Create Post"}
           </Button>
         </Field>
       </CardFooter>

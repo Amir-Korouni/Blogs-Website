@@ -17,102 +17,79 @@ import {
 import { Input } from "@/shared/ui/input";
 import { signInUp } from "@/shared/config/navigation.config";
 import {
+  signupSchema,
   signupState,
-  signupValidation,
 } from "@/shared/lib/validations/auth.validation";
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { authControllerRegister } from "@/shared/api/generated";
 import { ApiError } from "@/shared/lib/error/api.error";
 import { notificationManager } from "@/shared/lib/notifications/notifications";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 
 export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
   const initialState: signupState = { errors: {}, message: null };
-  const [state, formAction, isPending] = useActionState(
-    signupValidation,
-    initialState,
-  );
-
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const route = useRouter();
 
-  const handleSignup = async (formData: FormData) => {
-    setAuthError(null);
-    setIsSubmitting(true);
+  const signupAction = async (
+    prevState: signupState,
+    formData: FormData,
+  ): Promise<signupState> => {
+    const validated = signupSchema.safeParse({
+      username: formData.get("username"),
+      email: formData.get("email"),
+      password: formData.get("password"),
+      confirmPassword: formData.get("confirmPassword"),
+    });
+
+    if (!validated.success) {
+      return {
+        errors: validated.error.flatten().fieldErrors,
+        message: "Please correct the errors below.",
+      };
+    }
 
     try {
-      const username = formData.get("username");
-      const email = formData.get("email");
-      const password = formData.get("password");
+      const { username, email, password } = validated.data;
 
-      if (
-        typeof username !== "string" ||
-        typeof email !== "string" ||
-        typeof password !== "string"
-      ) {
-        setAuthError("Invalid form data.");
-        return;
-      }
-
-      const response = await authControllerRegister({
+      await authControllerRegister({
         username,
         email,
         password,
       });
 
-      console.log(response);
-
-      if (!response) {
-        const appError = new ApiError(new Error(response) ?? "Signup failed");
-        notificationManager.error(appError.name, appError.displayMessage);
-        return;
-      }
-
       notificationManager.success(
-        "Login Successfull",
-        `Welcome to our website.`,
+        "Registration Successful",
+        "Welcome to our website!",
       );
+
       route.replace("/signin");
+
+      return {
+        errors: {},
+        message: null,
+      };
     } catch (error) {
       const appError = new ApiError(
         error instanceof Error ? error : new Error(String(error)),
       );
+
       notificationManager.error(appError.name, appError.displayMessage);
-    } finally {
-      setIsSubmitting(false);
+
+      return {
+        errors: {},
+        message: appError.displayMessage,
+      };
     }
   };
 
-  const handleFormSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    setAuthError(null);
-
-    const formData = new FormData(event.currentTarget);
-
-    const validationResult = await signupValidation(initialState, formData);
-
-    const hasErrors =
-      validationResult.errors?.name?.length ||
-      validationResult.errors?.username?.length ||
-      validationResult.errors?.email?.length ||
-      validationResult.errors?.password?.length;
-
-    if (hasErrors) {
-      startTransition(() => {
-        formAction(formData);
-      });
-
-      return;
-    }
-
-    await handleSignup(formData);
-  };
-
+  const [state, formAction, isPending] = useActionState(
+    signupAction,
+    initialState,
+  );
+  const [showPass, setShowPass] = useState<boolean>(false);
   return (
     <Card {...props}>
       <CardHeader>
@@ -122,10 +99,11 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleFormSubmit}>
+        <form action={formAction}>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="name">User name</FieldLabel>
+              <FieldLabel htmlFor="username">Username</FieldLabel>
+
               <Input
                 id="username"
                 name="username"
@@ -133,10 +111,11 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                 placeholder="Amir_Ko"
                 required
                 aria-invalid={!!state.errors?.username?.length}
-                aria-describedby="input-user-name"
+                aria-describedby="input-username"
               />
-              <div id="input-name" aria-live="polite">
-                {state.errors?.name?.map((error) => (
+
+              <div id="input-username" aria-live="polite">
+                {state.errors?.username?.map((error) => (
                   <p key={error} className="text-red-500">
                     {error}
                   </p>
@@ -145,18 +124,22 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
             </Field>
             <Field>
               <FieldLabel htmlFor="email">Email</FieldLabel>
+
               <Input
                 id="email"
                 name="email"
                 type="email"
                 placeholder="m@example.com"
                 required
+                aria-invalid={!!state.errors?.email?.length}
                 aria-describedby="input-email"
               />
+
               <FieldDescription>
-                We&apos;ll use this to contact you. We will not share your email
-                with anyone else.
+                We&apos;ll use this to contact you. We will not share your email with
+                anyone else.
               </FieldDescription>
+
               <div id="input-email" aria-live="polite">
                 {state.errors?.email?.map((error) => (
                   <p key={error} className="text-red-500">
@@ -167,13 +150,32 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
             </Field>
             <Field>
               <FieldLabel htmlFor="password">Password</FieldLabel>
-              <Input
-                id="password"
-                type="password"
-                name="password"
-                required
-                aria-describedby="input-password"
-              />
+
+              <div className="relative w-full">
+                <Input
+                  id="password"
+                  name="password"
+                  type={showPass ? "text" : "password"}
+                  required
+                  aria-invalid={!!state.errors?.password?.length}
+                  aria-describedby="input-password"
+                  className="pr-11"
+                />
+
+                <button
+                  type="button"
+                  className="absolute right-3 top-0 bottom-0 my-auto flex h-8 w-8 items-center justify-center"
+                  onClick={() => setShowPass((prev) => !prev)}
+                  aria-label={showPass ? "Hide password" : "Show password"}
+                >
+                  {showPass ? (
+                    <EyeIcon className="size-4" />
+                  ) : (
+                    <EyeOffIcon className="size-4" />
+                  )}
+                </button>
+              </div>
+
               <FieldDescription>
                 Must be at least 8 characters long.
               </FieldDescription>
@@ -192,7 +194,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               </FieldLabel>
               <Input
                 id="confirm-password"
-                type="password"
+                type={showPass ? "text" : "password"}
                 name="confirm-password"
                 required
               />
@@ -200,10 +202,14 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
             </Field>
             <FieldGroup>
               <Field>
-                <Button type="submit">Create Account</Button>
+                <Button type="submit" disabled={isPending}>
+                  {isPending ? "Creating..." : "Create Account"}
+                </Button>
+
                 <Button variant="outline" type="button">
                   Sign up with Google
                 </Button>
+
                 <FieldDescription className="px-6 text-center">
                   Already have an account?{" "}
                   <Link href={signInUp.Signin.href}>

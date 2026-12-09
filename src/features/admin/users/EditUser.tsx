@@ -18,7 +18,6 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
 import { useQueryClient } from "@tanstack/react-query";
-import { Form } from "@base-ui/react";
 import { useRouter } from "next/navigation";
 import {
   useUsersControllerGetUser,
@@ -27,12 +26,13 @@ import {
 import { useSession } from "next-auth/react";
 import { notificationManager } from "@/shared/lib/notifications/notifications";
 import { ApiError } from "@/shared/lib/error/api.error";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 
 const formSchema = z.object({
   username: z
     .string()
-    .min(3, "Bug title must be at least 3 characters.")
-    .max(50, "Bug title must be at most 50 characters."),
+    .min(3, "Username must be at least 3 characters.")
+    .max(50, "Username must be at most 50 characters."),
 
   email: z
     .string()
@@ -44,12 +44,6 @@ const formSchema = z.object({
     .min(8, "Bug title must be at least 8 characters.")
     .max(255, "Bug title must be at most 255 characters.")
     .or(z.literal("")),
-
-  // avatarMediaId: z.coerce
-  //   .number()
-  //   .int()
-  //   .min(1, "Avatar Media ID must be at least 1.")
-  //   .optional(),
 });
 
 type editUserType = {
@@ -67,8 +61,6 @@ export function EditUser({ userId, accessToken }: editUserType) {
       headers: { Authorization: `Bearer ${session?.user?.accessToken}` },
     },
   });
-  console.log(user);
-  
 
   const form = useForm<FormInput, undefined, FormOutput>({
     resolver: zodResolver(formSchema),
@@ -76,7 +68,6 @@ export function EditUser({ userId, accessToken }: editUserType) {
       username: "",
       email: "",
       password: "",
-      // avatarMediaId: 0,
     },
   });
 
@@ -84,8 +75,9 @@ export function EditUser({ userId, accessToken }: editUserType) {
   React.useEffect(() => {
     if (!user) return;
     reset({
-      username: user.username,
-      email: user.email,
+      username: user.username ?? "",
+      email: user.email ?? "",
+      password: "",
     });
   }, [user, reset]);
 
@@ -132,6 +124,7 @@ export function EditUser({ userId, accessToken }: editUserType) {
     });
   }
 
+  const [showPass, setShowPass] = React.useState<boolean>(false);
   return (
     <Card className="w-full">
       <CardHeader>
@@ -139,7 +132,7 @@ export function EditUser({ userId, accessToken }: editUserType) {
         <CardDescription>Edit User with Id.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Form id="form-rhf-demo" onSubmit={form.handleSubmit(onSubmit)}>
+        <form id="form-rhf-demo" onSubmit={form.handleSubmit(onSubmit)}>
           <FieldGroup>
             <Controller
               name="username"
@@ -191,21 +184,37 @@ export function EditUser({ userId, accessToken }: editUserType) {
                   <FieldLabel htmlFor="form-rhf-demo-title">
                     password
                   </FieldLabel>
-                  <Input
-                    {...field}
-                    id="form-rhf-demo-title"
-                    aria-invalid={fieldState.invalid}
-                    placeholder="pasword...."
-                    autoComplete="off"
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
+                  <div className="relative w-full">
+                    <Input
+                      {...field}
+                      value={field.value ?? ""}
+                      id="form-rhf-demo-title"
+                      aria-invalid={fieldState.invalid}
+                      placeholder="password...."
+                      autoComplete="new-password"
+                      className="pr-11"
+                      type={showPass ? "text" : "password"}
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                    <button
+                      type="button"
+                      className="absolute right-3 top-0 bottom-0 my-auto flex h-8 w-8 items-center justify-center"
+                      onClick={() => setShowPass(!showPass)}
+                    >
+                      {showPass ? (
+                        <EyeIcon className="size-4 " />
+                      ) : (
+                        <EyeOffIcon className="size-4 " />
+                      )}
+                    </button>
+                  </div>
                 </Field>
               )}
             />
           </FieldGroup>
-        </Form>
+        </form>
       </CardContent>
       <CardFooter>
         <Field orientation="horizontal">
@@ -213,7 +222,7 @@ export function EditUser({ userId, accessToken }: editUserType) {
             Reset
           </Button>
           <Button type="submit" form="form-rhf-demo">
-            {isPending ? "Updating" : "Update User"}
+            {isPending ? "Updating" : "Update"}
           </Button>
         </Field>
       </CardFooter>

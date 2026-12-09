@@ -16,6 +16,7 @@ import { Suspense } from "react";
 import Loading from "./loading";
 import EditDialog from "@/features/dashboard/EditDialog";
 import {
+  getPostsControllerGetPostsQueryKey,
   postsControllerGetPosts,
   usersControllerGetMyProfile,
 } from "@/shared/api/generated";

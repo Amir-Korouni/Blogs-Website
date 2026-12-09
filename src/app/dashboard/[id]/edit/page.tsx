@@ -24,7 +24,7 @@ const Page = async ({ params }: EditPostsType) => {
         <div className="@container/main flex flex-col justify-center items-center gap-10">
           <div className="w-full px-5 m-auto mt-5 flex justify-start items-center">
             <h2 className="text-[clamp(1.4rem,4vw,2.4rem)]">
-              Edit User with id: {"id"}
+              Edit Posts with id: {id}
             </h2>
           </div>
           <div className="w-full px-10">

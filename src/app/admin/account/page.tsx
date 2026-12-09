@@ -1,6 +1,5 @@
-import AccountActions from "@/features/admin/account/AccountActions";
 import { ChangePass } from "@/features/admin/account/ChangePassword";
-import { ProfileInformation } from "@/features/admin/account/Profile-Information";
+import { EditUser } from "@/features/admin/users/EditUser";
 import { auth } from "@/shared/lib/auth/auth";
 
 const page = async () => {
@@ -16,15 +15,14 @@ const page = async () => {
             </h3>
           </div>
           <div className="w-full flex justify-center items-center p-10 border-b-5 text-[var-[--foreground]]">
-            <ProfileInformation
+            <EditUser
               accessToken={session?.user.accessToken}
-              userId={session?.user.id}
+              userId={Number(session?.user.id)}
             />
           </div>
           <div className="w-full flex justify-center items-center p-10 border-b-5 text-[var-[--foreground]]">
             <ChangePass />
           </div>
-          <AccountActions />
         </div>
       </div>
     </>

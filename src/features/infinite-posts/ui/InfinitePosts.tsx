@@ -60,7 +60,7 @@ export default function InfinitePosts() {
     <section className="w-full h-auto flex flex-col justify-center items-center">
       <div
         className="
-          w-[80%]
+          w-full  
           grid
           grid-cols-1
           md:grid-cols-2

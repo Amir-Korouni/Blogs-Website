@@ -21,7 +21,6 @@ const AvatarUpload = ({ avatarMedia }: AvatarUploadProps) => {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { data: session } = useSession();
-  // Call the hook at component level
   const { mutateAsync: uploadMedia, isPending } = useUploadMedia();
   const { mutateAsync: updateMedia } = useUpdateAvatar();
 

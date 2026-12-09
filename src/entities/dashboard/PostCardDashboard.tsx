@@ -12,14 +12,13 @@ import { Edit } from "lucide-react";
 import Image from "next/image";
 import { usePostsControllerDeletePost } from "@/shared/api/generated";
 import { notificationManager } from "@/shared/lib/notifications/notifications";
-import { useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/shared/lib/error/api.error";
 import { AlertDialogAction } from "@/shared/ui/alert-dialog";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 type PostCardProps = {
   post: Posts;
-  accessToken?: string;
 };
 
 const PostCardDashboard = ({ post }: PostCardProps) => {
@@ -29,8 +28,7 @@ const PostCardDashboard = ({ post }: PostCardProps) => {
     day: "numeric",
   }).format(new Date(post.createdAt));
   const { data: session } = useSession();
-
-  const queryClient = useQueryClient();
+  const router = useRouter();
 
   const { mutate: deletePost, isPending } = usePostsControllerDeletePost({
     request: {
@@ -46,9 +44,7 @@ const PostCardDashboard = ({ post }: PostCardProps) => {
           "Post successfully deleted.",
         );
 
-        queryClient.invalidateQueries({
-          queryKey: ["/posts"],
-        });
+        router.refresh();
       },
 
       onError: (error: Error) => {
@@ -169,7 +165,7 @@ const PostCardDashboard = ({ post }: PostCardProps) => {
           </Link>
           <AlertDialogAction
             disabled={isPending}
-            onClick={() => deletePost({ id: Number(post.id) })}
+            onClick={() => deletePost({ id: post.id })}
           >
             {isPending ? "Deleting..." : "Delete"}
           </AlertDialogAction>

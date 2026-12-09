@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Mail, ArrowUpRight, FileText, GitBranch } from "lucide-react";
+import { Mail, ArrowUpRight, FileText } from "lucide-react";
 import { bestAuthors } from "@/shared/Types/general.type";
 import { getMediaAccessUrl } from "@/entities/media/lib/getMediaAccessUrl";
 
@@ -33,7 +33,7 @@ const avatarBackgrounds = [
 
 const PopularAuthors = ({ authors }: PopularAuthorsProps) => {
   const displayedAuthors = authors.slice(0, 4);
-
+  
   return (
     <section className="relative w-full overflow-hidden border-t border-border bg-background px-5 py-20 sm:px-8 lg:px-12">
       {/* Background Glow */}
@@ -111,8 +111,9 @@ const PopularAuthors = ({ authors }: PopularAuthorsProps) => {
                   </div>
 
                   {/* Email Button */}
-                  {/* {author.email && (
-                    <a
+                  {/* <span>{author.email}</span> */}
+                  {author.email && (
+                    <Link
                       href={`mailto:${author.email}`}
                       aria-label={`Email ${author.username}`}
                       className="
@@ -138,8 +139,8 @@ const PopularAuthors = ({ authors }: PopularAuthorsProps) => {
                       "
                     >
                       <Mail size={19} />
-                    </a>
-                  )} */}
+                    </Link>
+                  )}
                 </div>
 
                 {/* Author Information */}

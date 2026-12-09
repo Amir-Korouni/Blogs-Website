@@ -18,7 +18,9 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { useRouter } from "next/navigation";
 import {
   postsControllerUpdatePost,
+  useCategoriesControllerGetCategories,
   usePostsControllerGetPost,
+  useTagControllerGetTags,
 } from "@/shared/api/generated";
 import { notificationManager } from "@/shared/lib/notifications/notifications";
 import { ApiError } from "@/shared/lib/error/api.error";
@@ -33,6 +35,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
+import { MultiSelect } from "@/shared/ui/MultiSelect";
 
 const formSchema = z.object({
   title: z.string().min(5).max(200),
@@ -49,10 +52,8 @@ type EditPostsType = {
   redirectTo: string;
 };
 
-export const EditPosts = ({ id }: EditPostsType) => {
+export const EditPosts = ({ id, redirectTo }: EditPostsType) => {
   const { data: post } = usePostsControllerGetPost(Number(id));
-
-  console.log(post);
 
   const [selectedCover, setSelectedCover] = React.useState<File | null>(null);
 
@@ -90,13 +91,14 @@ export const EditPosts = ({ id }: EditPostsType) => {
     });
   }, [post, reset]);
 
+  const { data: categories } = useCategoriesControllerGetCategories();
+  const { data: tags } = useTagControllerGetTags();
   const router = useRouter();
   const { data: session } = useSession();
   async function onSubmit(data: EditPostFormValues) {
     try {
       let coverMediaId = data.coverMediaId;
 
-      // Upload only when a new image is selected
       if (selectedCover) {
         const uploadedMedia = await uploadMedia({
           file: selectedCover,
@@ -120,8 +122,7 @@ export const EditPosts = ({ id }: EditPostsType) => {
       );
 
       notificationManager.success("Post Updated", "Post successfully updated.");
-
-      router.replace("/admin/posts");
+      router.replace(redirectTo);
     } catch (error) {
       console.error("Failed to update post:", error);
 
@@ -233,15 +234,28 @@ export const EditPosts = ({ id }: EditPostsType) => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="post-category">Category ID</FieldLabel>
-                  <Input
-                    {...field}
-                    id="post-category"
-                    type="number"
-                    min={1}
-                    value={field.value}
-                    onChange={(e) => field.onChange(Number(e.target.value))}
-                  />
+                  <FieldLabel>Category</FieldLabel>
+
+                  <Select
+                    value={field.value?.toString() ?? ""}
+                    onValueChange={(value) => field.onChange(Number(value))}
+                  >
+                    <SelectTrigger aria-invalid={fieldState.invalid}>
+                      <SelectValue placeholder="Select a category" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      {categories?.map((category) => (
+                        <SelectItem
+                          key={category.id}
+                          value={String(category.id)}
+                        >
+                          {category.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
                   )}
@@ -250,31 +264,19 @@ export const EditPosts = ({ id }: EditPostsType) => {
             />
 
             <Controller
-              name="tagIds"
               control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="post-tags">Tag IDs</FieldLabel>
-                  <Input
-                    id="post-tags"
-                    placeholder="Example: 1, 2, 3"
-                    // value={field.value.join(", ")}
-                    onChange={(event) => {
-                      const ids = event.target.value
-                        .split(",")
-                        .map((value) => value.trim())
-                        .filter(Boolean)
-                        .map(Number)
-                        .filter((id) => Number.isInteger(id) && id > 0);
-
-                      field.onChange(ids);
-                    }}
-                    aria-invalid={fieldState.invalid}
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
+              name="tagIds"
+              render={({ field }) => (
+                <MultiSelect
+                  options={(tags ?? []).map((tag) => ({
+                    label: tag.name,
+                    value: String(tag.id),
+                  }))}
+                  value={field.value.map(String)}
+                  onValueChange={(values) => field.onChange(values.map(Number))}
+                  placeholder="Select tags"
+                  disabled={isPending}
+                />
               )}
             />
 

@@ -21,7 +21,13 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { useQueryClient } from "@tanstack/react-query";
 import z from "zod";
 import { useRouter } from "next/navigation";
-import { useUsersControllerUpdateUser } from "@/shared/api/generated";
+import {
+  useUsersControllerGetUser,
+  useUsersControllerUpdateUser,
+} from "@/shared/api/generated";
+import { notificationManager } from "@/shared/lib/notifications/notifications";
+import { useEffect, useState } from "react";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 
 const formSchema = z.object({
   username: z
@@ -50,6 +56,11 @@ type editUserType = {
 };
 
 const EditDialog = ({ userId, accessToken }: editUserType) => {
+  const { data: user } = useUsersControllerGetUser(Number(userId), {
+    request: {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  });
   const form = useForm<FormInput, undefined, FormOutput>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -58,6 +69,14 @@ const EditDialog = ({ userId, accessToken }: editUserType) => {
       password: "",
     },
   });
+
+  const { reset } = form;
+  useEffect(() => {
+    reset({
+      username: user?.username,
+      email: user?.email,
+    });
+  }, [user, reset]);
 
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -85,7 +104,10 @@ const EditDialog = ({ userId, accessToken }: editUserType) => {
 
   function onSubmit(data: z.infer<typeof formSchema>) {
     if (!Number.isInteger(userId) || userId <= 0) {
-      toast.error("Invalid User ID");
+      notificationManager.error(
+        "Update User Failed",
+        "Faild to update User. please try again",
+      );
       return;
     }
     editUsers({
@@ -93,6 +115,9 @@ const EditDialog = ({ userId, accessToken }: editUserType) => {
       data: data,
     });
   }
+
+  const [showPass, setShowPass] = useState<boolean>(false);
+
   return (
     <Dialog>
       <Form>
@@ -163,16 +188,31 @@ const EditDialog = ({ userId, accessToken }: editUserType) => {
                     <FieldLabel htmlFor="form-rhf-demo-title">
                       password
                     </FieldLabel>
-                    <Input
-                      {...field}
-                      id="form-rhf-demo-title"
-                      aria-invalid={fieldState.invalid}
-                      autoComplete="off"
-                      placeholder="password..."
-                    />
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
+                    <div className="relative w-full">
+                      <Input
+                        {...field}
+                        id="form-rhf-demo-title"
+                        aria-invalid={fieldState.invalid}
+                        autoComplete="off"
+                        placeholder="password..."
+                        type={showPass ? "text" : "password"}
+                        className="pr-11"
+                      />
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+
+                      <button
+                        className="absolute right-3 top-0 bottom-0 my-auto flex h-8 w-8 items-center justify-center"
+                        onClick={() => setShowPass(!showPass)}
+                      >
+                        {showPass ? (
+                          <EyeIcon className="size-4 " />
+                        ) : (
+                          <EyeOffIcon className="size-4 " />
+                        )}
+                      </button>
+                    </div>
                   </Field>
                 )}
               />

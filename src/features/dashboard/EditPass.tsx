@@ -10,18 +10,20 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../shared/ui/dialog";
-import { Label } from "../../shared/ui/label";
 import { Button } from "../../shared/ui/button";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "sonner";
 import * as z from "zod";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { useAuthControllerChangePassword } from "@/shared/api/generated";
+import { useState } from "react";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { notificationManager } from "@/shared/lib/notifications/notifications";
+import { ApiError } from "@/shared/lib/error/api.error";
 
 const formSchema = z.object({
   currentPassword: z.string().min(1, "Password must be at least 1 characters."),
@@ -56,14 +58,23 @@ const EditPass = () => {
     },
     mutation: {
       onSuccess: () => {
-        toast.success("update a password successfully.");
+        notificationManager.success(
+          "User was Updated",
+          "User was successfully Updated.",
+        );
         queryClient.invalidateQueries({
           queryKey: ["/tags"],
         });
       },
-      onError: (error) => {
-        console.error("Failed to update password:", error);
-        toast.error("Failed to update password.");
+      onError: (error: Error) => {
+        const appError = new ApiError(
+          new Error(error.message ?? "Update User failed."),
+        );
+
+        notificationManager.error(
+          "Update User Failed",
+          appError.displayMessage,
+        );
       },
     },
   });
@@ -73,6 +84,9 @@ const EditPass = () => {
       data: data,
     });
   }
+
+  const [showPass, setShowPass] = useState<boolean>(false);
+
   return (
     <Dialog>
       <Form>
@@ -123,16 +137,30 @@ const EditPass = () => {
                     <FieldLabel htmlFor="form-rhf-ChangePass-title">
                       New Password
                     </FieldLabel>
-                    <Input
-                      {...field}
-                      id="form-rhf-ChangePass-title"
-                      aria-invalid={fieldState.invalid}
-                      placeholder="New Password ...."
-                      autoComplete="off"
-                    />
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
+                    <div className="relative">
+                      <Input
+                        {...field}
+                        id="form-rhf-ChangePass-title"
+                        aria-invalid={fieldState.invalid}
+                        placeholder="New Password ...."
+                        autoComplete="off"
+                        type={showPass ? "text" : "password"}
+                        className="pr-11"
+                      />
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                      <button
+                        className="absolute right-3 top-0 bottom-0 my-auto flex h-8 w-8 items-center justify-center"
+                        onClick={() => setShowPass(!showPass)}
+                      >
+                        {showPass ? (
+                          <EyeIcon className="size-4 " />
+                        ) : (
+                          <EyeOffIcon className="size-4 " />
+                        )}
+                      </button>
+                    </div>
                   </Field>
                 )}
               />
@@ -141,20 +169,34 @@ const EditPass = () => {
                 name="confirmPassword"
                 control={form.control}
                 render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
+                  <Field className="relative" data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor="form-rhf-ChangePass-title">
                       Confirm Password
                     </FieldLabel>
-                    <Input
-                      {...field}
-                      id="form-rhf-ChangePass-title"
-                      aria-invalid={fieldState.invalid}
-                      placeholder="Confirm Password ...."
-                      autoComplete="off"
-                    />
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
+                    <div className="relative w-full">
+                      <Input
+                        {...field}
+                        id="form-rhf-ChangePass-title"
+                        aria-invalid={fieldState.invalid}
+                        placeholder="Confirm Password ...."
+                        autoComplete="off"
+                        type={showPass ? "text" : "password"}
+                        className="pr-11"
+                      />
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                      <button
+                        className="absolute right-3 top-0 bottom-0 my-auto flex h-8 w-8 items-center justify-center"
+                        onClick={() => setShowPass(!showPass)}
+                      >
+                        {showPass ? (
+                          <EyeIcon className="size-4 " />
+                        ) : (
+                          <EyeOffIcon className="size-4 " />
+                        )}
+                      </button>
+                    </div>
                   </Field>
                 )}
               />

@@ -31,6 +31,8 @@ import { useSession } from "next-auth/react";
 import {
   mediaControllerUpload,
   postsControllerCreatePost,
+  useCategoriesControllerGetCategories,
+  useTagControllerGetTags,
 } from "@/shared/api/generated";
 import { notificationManager } from "@/shared/lib/notifications/notifications";
 import { ApiError } from "@/shared/lib/error/api.error";
@@ -38,6 +40,7 @@ import axios from "axios";
 import { Textarea } from "@/shared/ui/textarea";
 import EditorClient from "./EditorClient.tsx";
 import createPostSchema from "@/features/dashboard/craete.schema";
+import { MultiSelect } from "@/shared/ui/MultiSelect";
 
 export function CreatePostsAdmin() {
   type EditPostFormInput = z.input<typeof createPostSchema>;
@@ -55,6 +58,9 @@ export function CreatePostsAdmin() {
     },
   });
 
+  const { data: categories } = useCategoriesControllerGetCategories();
+  const { data: tags } = useTagControllerGetTags();
+
   const router = useRouter();
 
   const [coverPreview, setCoverPreview] = React.useState<string | null>(null);
@@ -62,7 +68,6 @@ export function CreatePostsAdmin() {
 
   const { data: session } = useSession();
   async function onSubmit(data: z.output<typeof createPostSchema>) {
-    console.log("POST PAYLOAD:", data);
     try {
       if (!data.coverMediaId) {
         notificationManager.error(
@@ -242,20 +247,28 @@ export function CreatePostsAdmin() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-rhf-demo-title">
-                    categortIds
-                  </FieldLabel>
-                  <Input
-                    {...field}
-                    id="form-rhf-demo-title"
-                    aria-invalid={fieldState.invalid}
-                    type="number"
-                    autoComplete="off"
-                    value={field.value ?? ""}
-                    onChange={(event) =>
-                      field.onChange(event.target.valueAsNumber)
-                    }
-                  />
+                  <FieldLabel>Category</FieldLabel>
+
+                  <Select
+                    value={field.value?.toString() ?? ""}
+                    onValueChange={(value) => field.onChange(Number(value))}
+                  >
+                    <SelectTrigger aria-invalid={fieldState.invalid}>
+                      <SelectValue placeholder="Select a category" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      {categories?.map((category) => (
+                        <SelectItem
+                          key={category.id}
+                          value={String(category.id)}
+                        >
+                          {category.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
                   )}
@@ -264,26 +277,19 @@ export function CreatePostsAdmin() {
             />
 
             <Controller
-              name="tagIds"
               control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="form-rhf-demo-title">tagsIds</FieldLabel>
-                  <Input
-                    type="text"
-                    onChange={(event) => {
-                      const ids = event.target.value
-                        .split(",")
-                        .filter((id) => id.trim() !== "")
-                        .map((id) => Number(id.trim()));
-
-                      field.onChange(ids);
-                    }}
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
+              name="tagIds"
+              render={({ field }) => (
+                <MultiSelect
+                  options={(tags ?? []).map((tag) => ({
+                    label: tag.name,
+                    value: String(tag.id),
+                  }))}
+                  value={field.value!.map(String)}
+                  onValueChange={(values) => field.onChange(values.map(Number))}
+                  placeholder="Select tags"
+                  disabled={isUploading}
+                />
               )}
             />
 
