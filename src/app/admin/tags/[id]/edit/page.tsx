@@ -1,4 +1,4 @@
-import { EditTags } from "@/features/admin/tags/EditTag";
+import { EditTagForm } from "@/features/tags/update-tags/ui/EditTag";
 
 type EditPageType = {
   params: Promise<{ id: string }>;
@@ -19,7 +19,7 @@ const EditPage = async ({ params }: EditPageType) => {
           </h2>
         </div>
         <div className="w-full px-10">
-          <EditTags tagId={Number(id)} />
+          <EditTagForm tagId={Number(id)} />
         </div>
       </div>
     </div>

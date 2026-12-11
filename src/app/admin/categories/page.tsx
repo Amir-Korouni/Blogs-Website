@@ -1,9 +1,9 @@
 import { Button } from "@/shared/ui/button";
 import { Plus } from "lucide-react";
-import DataTableCategory from "@/features/admin/category/DataTableCategory";
 import Link from "next/link";
 import { auth } from "@/shared/lib/auth/auth";
 import { categoriesControllerGetCategories } from "@/shared/api/generated";
+import DataTableCategory from "@/widgets/admin/category/ui/DataTableCategory";
 
 const Page = async () => {
   const session = await auth();

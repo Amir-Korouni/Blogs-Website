@@ -1,4 +1,3 @@
-import Pagination from "@/entities/dashboard/ui/PagePagination";
 import DataTableUsers from "@/entities/user/ui/DataTableUsers";
 import UserSectionCard from "@/entities/user/ui/UserSectionCards";
 import { auth } from "@/shared/lib/auth/auth";
@@ -6,21 +5,11 @@ import { usersControllerGetUsers } from "@/shared/api/generated";
 import { Suspense } from "react";
 import { User } from "@/shared/Types/general.type";
 
-type PageProp = {
-  searchParams: Promise<{ page?: string }>;
-};
-
-const Page = async ({ searchParams }: PageProp) => {
-  const { page } = await searchParams;
-
-  const limit = 5;
-  const currentPage = Math.max(1, Number(page) || 1);
-
+const Page = async () => {
   const session = await auth();
 
   let data: User[];
 
-  let totalPages: number;
   try {
     const response = await usersControllerGetUsers({
       headers: {

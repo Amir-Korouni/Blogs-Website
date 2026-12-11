@@ -1,5 +1,5 @@
-import { ChangePass } from "@/features/admin/account/ChangePassword";
-import { EditUser } from "@/features/admin/users/EditUser";
+import { ChangePass } from "@/features/auth/change-password/ui/ChangePassword";
+import { EditUser } from "@/features/user/edit-user/ui/EditUser";
 import { auth } from "@/shared/lib/auth/auth";
 
 const page = async () => {

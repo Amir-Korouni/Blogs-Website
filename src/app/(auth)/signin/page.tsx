@@ -1,5 +1,5 @@
+import { LoginForm } from "@/features/auth/login/ui/login-form";
 import { GalleryVerticalEnd } from "lucide-react";
-import { LoginForm } from "@/features/auth/login-form";
 import { Metadata } from "next";
 import Link from "next/link";
 

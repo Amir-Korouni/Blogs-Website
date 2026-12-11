@@ -27,7 +27,7 @@ import { useCallback, useState } from "react";
 import { usePostsControllerDeletePost } from "@/shared/api/generated";
 import { ApiError } from "@/shared/lib/error/api.error";
 import { notificationManager } from "@/shared/lib/notifications/notifications";
-import { useInfinitePostsAdmin } from "@/features/infinite-posts-admin/Hooks/use-infinite-posts.admin";
+import { useInfinitePostsAdmin } from "@/features/posts-feed/infinite-posts/Hooks/use-infinite-posts.admin";
 import { PostsControllerGetAllPostsForAdminStatus } from "@/shared/api/generated/models";
 import InfiniteScrollTrigger from "@/entities/post/ui/InfiniteScrollTrigger";
 

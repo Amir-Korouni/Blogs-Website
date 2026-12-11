@@ -1,7 +1,7 @@
-import Search from "@/features/public/Search";
-import InfinitePosts from "@/features/infinite-posts/ui/InfinitePosts";
+import Search from "@/features/search/search-posts/Search";
 import { Metadata } from "next";
-import ExploreByTopic from "@/features/public/ExploreByTopic";
+import ExploreByTopic from "@/features/topics/explore-by-topic/ui/ExploreByTopic";
+import InfinitePosts from "@/features/posts-feed/infinite-posts/ui/InfinitePosts";
 
 export const metadata: Metadata = {
   title: "Posts | DEVLOG",

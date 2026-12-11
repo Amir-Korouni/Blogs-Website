@@ -1,4 +1,4 @@
-import { EditUser } from "@/features/admin/users/EditUser";
+import { EditUser } from "@/features/user/edit-user/ui/EditUser";
 import { auth } from "@/shared/lib/auth/auth";
 
 type EditType = {

@@ -1,9 +1,9 @@
-import { ChartPieLabelList } from "@/features/admin/analytics/ContentDistribution";
-import { ChartBarHorizontal } from "@/features/admin/analytics/CategoryChart";
-import { OverviewCardAnalytics } from "@/features/admin/analytics/OverviewCards";
+import { ChartPieLabelList } from "@/widgets/admin/analytics/ContentDistribution";
+import { ChartBarHorizontal } from "@/widgets/admin/analytics/CategoryChart";
+import { OverviewCardAnalytics } from "@/widgets/admin/analytics/OverviewCards";
 import { ChartAreaInteractive } from "@/entities/admin/chart-area-interactive";
-import { TopPostsTable } from "@/features/admin/analytics/TopPostsTable";
-import RecentActivity from "@/features/admin/analytics/RecentActivity";
+import { TopPostsTable } from "@/widgets/admin/analytics/TopPostsTable";
+import RecentActivity from "@/widgets/admin/analytics/RecentActivity";
 import { auth } from "@/shared/lib/auth/auth";
 
 const Page = async () => {

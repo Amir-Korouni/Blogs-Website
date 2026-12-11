@@ -1,4 +1,4 @@
-import { EditCategory } from "@/features/admin/category/EditForm";
+import { EditCategory } from "@/features/categories/update-category/ui/EditForm";
 import { auth } from "@/shared/lib/auth/auth";
 
 type EditCategoryPage = {

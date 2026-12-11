@@ -2,10 +2,9 @@ import { DataTable } from "@/widgets/admin/data-table";
 import { Button } from "@/shared/ui/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import Search from "@/features/public/Search";
+import Search from "@/features/search/search-posts/Search";
 import { auth } from "@/shared/lib/auth/auth";
 import { PostsControllerGetAllPostsForAdminStatus } from "@/shared/api/generated/models";
-
 
 type PageProps = {
   searchParams: Promise<{
@@ -41,7 +40,11 @@ const Page = async ({ searchParams }: PageProps) => {
             <Search ifAdmin={true} />
           </div>
           <div className="w-full h-full flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-            <DataTable query={query} status={status} accessToken={session?.user.accessToken} />
+            <DataTable
+              query={query}
+              status={status}
+              accessToken={session?.user.accessToken}
+            />
           </div>
         </div>
       </div>

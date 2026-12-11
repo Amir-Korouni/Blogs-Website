@@ -10,19 +10,18 @@ import { MoveRightIcon } from "lucide-react";
 import Link from "next/link";
 import { auth } from "@/shared/lib/auth/auth";
 import { redirect } from "next/navigation";
-import EditPass from "@/features/dashboard/EditPass";
+import EditPass from "@/features/auth/change-password/ui/EditPass";
 
 import { Suspense } from "react";
 import Loading from "./loading";
-import EditDialog from "@/features/dashboard/EditDialog";
 import {
-  getPostsControllerGetPostsQueryKey,
   postsControllerGetPosts,
   usersControllerGetMyProfile,
 } from "@/shared/api/generated";
-import LogoutDialog from "@/features/dashboard/LogoutDialog";
-import AvatarUpload from "@/features/dashboard/AvatarUpload";
+import LogoutDialog from "@/features/auth/logout/ui/LogoutDialog";
+import AvatarUpload from "@/features/profile/update-avatar/ui/AvatarUpload";
 import { PostGridDashboard } from "@/entities/dashboard/PostGridDashboard";
+import { EditProfileDialog } from "@/features/profile/update-profile/ui/EditDialog";
 
 const Page = async () => {
   const session = await auth();
@@ -95,7 +94,7 @@ const Page = async () => {
                   Manage your personal information and keep your account details
                   up to date.
                 </p>
-                <EditDialog
+                <EditProfileDialog
                   userId={userInfo.id}
                   accessToken={session.user.accessToken}
                 />

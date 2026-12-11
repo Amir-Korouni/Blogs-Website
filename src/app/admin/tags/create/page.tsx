@@ -1,4 +1,4 @@
-import { CreatedTags } from "@/features/admin/tags/CreatedTags";
+import { CreateTagForm } from "@/features/tags/create-tag/ui/CreatedTags";
 
 const Page = () => {
   return (
@@ -8,7 +8,7 @@ const Page = () => {
           <div className="w-full px-5 m-auto mt-5 flex justify-between items-center">
             <h2 className="text-[clamp(1.4rem,4vw,2.4rem)]">Add new Tags</h2>
           </div>
-          <CreatedTags />
+          <CreateTagForm />
         </div>
       </div>
     </>

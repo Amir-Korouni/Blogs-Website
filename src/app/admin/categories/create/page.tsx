@@ -1,4 +1,4 @@
-import { CreateCategory } from "@/features/admin/category/CreateCategory";
+import { CreateCategory } from "@/features/categories/create-category/ui/CreateCategory";
 import { auth } from "@/shared/lib/auth/auth";
 
 const Page = async () => {

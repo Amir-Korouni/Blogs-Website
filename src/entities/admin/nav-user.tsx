@@ -22,10 +22,9 @@ import {
 import { usersControllerGetMyProfile } from "@/shared/api/generated";
 import { getMediaAccessUrl } from "@/entities/media/lib/getMediaAccessUrl";
 
-
 import { Camera } from "lucide-react";
-import { useUpdateAvatar } from "@/features/media/api/useUpdateAvatar";
-import { useUploadMedia } from "@/features/media/api/useUploadMedia";
+import { useUpdateAvatar } from "@/features/media/update-media/api/useUpdateAvatar";
+import { useUploadMedia } from "@/features/media/upload-media/api/useUploadMedia";
 
 export function NavUser() {
   const { isMobile } = useSidebar();

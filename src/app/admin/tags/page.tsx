@@ -1,4 +1,4 @@
-import { DataTableTags } from "@/entities/tag/ui/DataTableTags";
+import { DataTableTags } from "@/widgets/admin/tag/ui/DataTableTags";
 import { Button } from "@/shared/ui/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";

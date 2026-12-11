@@ -1,4 +1,4 @@
-import { EditPosts } from "@/features/admin/posts/EditForm";
+import { EditPosts } from "@/features/posts/update-post/ui/EditForm";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -28,7 +28,7 @@ const Page = async ({ params }: EditPostsType) => {
             </h2>
           </div>
           <div className="w-full px-10">
-            <EditPosts id={postId} redirectTo="/admin/posts"/>
+            <EditPosts id={postId} redirectTo="/admin/posts" />
           </div>
         </div>
       </div>
