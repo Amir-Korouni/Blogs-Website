@@ -8,7 +8,7 @@ const CreatePost = () => {
           <h2 className="text-[clamp(1.4rem,4vw,2.4rem)]">Create Posts</h2>
         </div>
         <div>
-          <CreatePosts />
+          <CreatePosts redirectTo="/dashboard"/>
         </div>
       </div>
     </div>

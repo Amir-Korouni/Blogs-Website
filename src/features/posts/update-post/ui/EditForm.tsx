@@ -17,17 +17,13 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { useRouter } from "next/navigation";
 import {
-  postsControllerUpdatePost,
   useCategoriesControllerGetCategories,
   usePostsControllerGetPost,
   useTagControllerGetTags,
 } from "@/shared/api/generated";
-import { notificationManager } from "@/shared/lib/notifications/notifications";
-import { ApiError } from "@/shared/lib/error/api.error";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
 import { useSession } from "next-auth/react";
-import { useUploadMedia } from "@/features/media/upload-media/api/useUploadMedia";
 import {
   Select,
   SelectContent,
@@ -36,6 +32,8 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 import { MultiSelect } from "@/shared/ui/MultiSelect";
+import { useUpdatePost } from "../api/use-update-post";
+import { UpdatePostValues } from "../model/update-post.schema";
 
 const formSchema = z.object({
   title: z.string().min(5).max(200),
@@ -47,19 +45,19 @@ const formSchema = z.object({
   coverMediaId: z.number().min(1).optional(),
 });
 
-type EditPostsType = {
+type UpdatePostFormProps = {
   id: number;
   redirectTo: string;
 };
 
-export const EditPosts = ({ id, redirectTo }: EditPostsType) => {
+export const EditPosts = ({ id, redirectTo }: UpdatePostFormProps) => {
   const { data: post } = usePostsControllerGetPost(Number(id));
 
   const [selectedCover, setSelectedCover] = React.useState<File | null>(null);
 
   const [coverPreview, setCoverPreview] = React.useState<string | null>(null);
 
-  const { mutateAsync: uploadMedia, isPending } = useUploadMedia();
+  const { mutateAsync: updatePost, isPending } = useUpdatePost();
 
   type EditPostFormInput = z.input<typeof formSchema>;
   type EditPostFormValues = z.output<typeof formSchema>;
@@ -73,7 +71,7 @@ export const EditPosts = ({ id, redirectTo }: EditPostsType) => {
       status: "draft",
       categoryId: 0,
       tagIds: [],
-      coverMediaId: 0,
+      coverMediaId: undefined,
     },
   });
   const { reset } = form;
@@ -87,7 +85,7 @@ export const EditPosts = ({ id, redirectTo }: EditPostsType) => {
       status: post.status,
       categoryId: post.category.id,
       tagIds: post.tags.map((tag) => tag.id),
-      coverMediaId: post.coverMedia?.id ?? 0,
+      coverMediaId: post.coverMedia?.id,
     });
   }, [post, reset]);
 
@@ -95,46 +93,68 @@ export const EditPosts = ({ id, redirectTo }: EditPostsType) => {
   const { data: tags } = useTagControllerGetTags();
   const router = useRouter();
   const { data: session } = useSession();
-  async function onSubmit(data: EditPostFormValues) {
+  const accessToken = session?.user.accessToken;
+
+  async function getDefaultCoverFile(): Promise<File> {
+    const response = await fetch("/images/default-cover.jpg");
+
+    if (!response.ok) {
+      throw new Error("Failed to load default cover image.");
+    }
+
+    const blob = await response.blob();
+
+    return new File([blob], "default-cover.jpg", {
+      type: blob.type || "image/jpeg",
+    });
+  }
+
+  async function onSubmit(data: UpdatePostValues) {
+    if (!Number.isInteger(id) || id <= 0 || !session?.user.accessToken) {
+      return;
+    }
+
     try {
-      let coverMediaId = data.coverMediaId;
+      let defaultCoverFile: File | undefined;
 
-      if (selectedCover) {
-        const uploadedMedia = await uploadMedia({
-          file: selectedCover,
-          token: session?.user?.accessToken,
-        });
-
-        coverMediaId = uploadedMedia.data.id;
+      if (!selectedCover && !data.coverMediaId) {
+        defaultCoverFile = await getDefaultCoverFile();
       }
 
-      await postsControllerUpdatePost(
+      await updatePost({
         id,
-        {
-          ...data,
-          coverMediaId,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${session?.user?.accessToken}`,
-          },
-        },
-      );
+        data,
+        accessToken,
+        coverFile: selectedCover,
+        defaultCoverFile,
+      });
 
-      notificationManager.success("Post Updated", "Post successfully updated.");
       router.replace(redirectTo);
     } catch (error) {
       console.error("Failed to update post:", error);
-
-      const appError = new ApiError(
-        new Error(
-          error instanceof Error ? error.message : "Update Post failed.",
-        ),
-      );
-
-      notificationManager.error("Updated Post Failed", appError.displayMessage);
     }
   }
+
+  const handleReset = () => {
+    if (!post) return;
+
+    form.reset({
+      title: post.title,
+      content: post.content,
+      excerpt: post.excerpt,
+      status: post.status,
+      categoryId: post.category.id,
+      tagIds: post.tags.map((tag) => tag.id),
+      coverMediaId: post.coverMedia?.id,
+    });
+
+    setSelectedCover(null);
+
+    if (coverPreview) {
+      URL.revokeObjectURL(coverPreview);
+      setCoverPreview(null);
+    }
+  };
 
   return (
     <Card className="w-full">
@@ -299,6 +319,8 @@ export const EditPosts = ({ id, redirectTo }: EditPostsType) => {
 
                     return URL.createObjectURL(file);
                   });
+
+                  event.target.value = "";
                 }}
               />
 
@@ -316,26 +338,7 @@ export const EditPosts = ({ id, redirectTo }: EditPostsType) => {
 
       <CardFooter>
         <Field orientation="horizontal">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              if (!post) return;
-
-              form.reset({
-                title: post.title,
-                content: post.content,
-                excerpt: post.excerpt,
-                status: post.status,
-                categoryId: post.category.id,
-                tagIds: post.tags.map((tag) => tag.id),
-                coverMediaId: post.coverMedia?.id,
-              });
-
-              setSelectedCover(null);
-              setCoverPreview(null);
-            }}
-          >
+          <Button type="button" variant="outline" onClick={handleReset}>
             Reset
           </Button>
 

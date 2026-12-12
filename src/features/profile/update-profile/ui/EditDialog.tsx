@@ -62,7 +62,7 @@ export function EditProfileDialog({
     });
   }, [user, reset]);
 
-  const { updateProfile, isPending } = useEditProfile({
+  const { updateProfile, isPending, setOpen, isOpen } = useEditProfile({
     userId,
     accessToken,
   });
@@ -72,7 +72,7 @@ export function EditProfileDialog({
   }
 
   return (
-    <Dialog>
+    <Dialog open={isOpen} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <Button type="button" className="w-full">

@@ -36,11 +36,8 @@ export default function DataTableCategory({
   categories,
   accessToken,
 }: CategoryTableProps) {
-  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
-    null,
-  );
   const { deleteCategory, isPending } = useDeleteCategory(accessToken);
-
+  const [open, setOpen] = useState<boolean>(false);
   const router = useRouter();
   return (
     <div className="w-full overflow-hidden rounded-lg border">
@@ -77,12 +74,7 @@ export default function DataTableCategory({
                       </Button>
                     </Link>
 
-                    <AlertDialog
-                      open={selectedCategoryId === category.id}
-                      onOpenChange={(open) => {
-                        setSelectedCategoryId(open ? category.id : null);
-                      }}
-                    >
+                    <AlertDialog open={open} onOpenChange={setOpen}>
                       <AlertDialogTrigger
                         render={
                           <Button
@@ -118,7 +110,7 @@ export default function DataTableCategory({
                                 { id: Number(category.id) },
                                 {
                                   onSuccess: () => {
-                                    setSelectedCategoryId(null);
+                                    setOpen(false);
                                     router.push("/admin/categories");
                                   },
                                 },

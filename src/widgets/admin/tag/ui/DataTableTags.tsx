@@ -33,9 +33,9 @@ type TagsTableProps = {
 };
 
 export function DataTableTags({ tag, accessToken }: TagsTableProps) {
-  const [selectedTagId, setSelectedTagId] = useState<number | null>(null);
   const { deleteTag, isPending } = useDeleteTag(accessToken);
   const router = useRouter();
+  const [open, setOpen] = useState<boolean>(false);
   return (
     <div className="w-full overflow-hidden rounded-lg border">
       <div className="w-full overflow-x-auto">
@@ -76,12 +76,7 @@ export function DataTableTags({ tag, accessToken }: TagsTableProps) {
                       </Button>
                     </Link>
 
-                    <AlertDialog
-                      open={selectedTagId === item.id}
-                      onOpenChange={(open) => {
-                        setSelectedTagId(open ? item.id : null);
-                      }}
-                    >
+                    <AlertDialog open={open} onOpenChange={setOpen}>
                       <AlertDialogTrigger
                         render={
                           <Button
@@ -115,8 +110,8 @@ export function DataTableTags({ tag, accessToken }: TagsTableProps) {
                                 { id: Number(item.id) },
                                 {
                                   onSuccess: () => {
-                                    setSelectedTagId(null);
                                     router.push("/admin/tags");
+                                    setOpen(false);
                                   },
                                 },
                               )

@@ -42,7 +42,11 @@ import { MultiSelect } from "@/shared/ui/MultiSelect";
 import { useCreatePost } from "../api/use-create-post";
 import { createPostSchema } from "../model/create-post.schema";
 
-export function CreatePosts() {
+type CreatePost = {
+  redirectTo: string;
+};
+
+export function CreatePosts({redirectTo}:CreatePost) {
   type EditPostFormInput = z.input<typeof createPostSchema>;
   type EditPostFormValues = z.output<typeof createPostSchema>;
   const form = useForm<EditPostFormInput, any, EditPostFormValues>({
@@ -88,7 +92,7 @@ export function CreatePosts() {
       });
 
       notificationManager.success("Post Created", "Post successfully created.");
-      router.replace("/dashboard");
+      router.replace(redirectTo);
     } catch (error) {
       if (axios.isAxiosError(error)) {
         console.log("Backend validation error:", error.response?.data);
@@ -123,7 +127,6 @@ export function CreatePosts() {
       if (!media?.id) {
         throw new Error("Media ID was not returned by the API");
       }
-      
 
       form.setValue("coverMediaId", media.id, {
         shouldValidate: true,

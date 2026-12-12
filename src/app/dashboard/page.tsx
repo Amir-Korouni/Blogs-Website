@@ -12,7 +12,7 @@ import { auth } from "@/shared/lib/auth/auth";
 import { redirect } from "next/navigation";
 import EditPass from "@/features/auth/change-password/ui/EditPass";
 
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import Loading from "./loading";
 import {
   postsControllerGetPosts,
@@ -43,6 +43,7 @@ const Page = async () => {
     {
       headers: { Authorization: `Bearer ${session?.user.accessToken}` },
     },
+    
   );
 
   return (

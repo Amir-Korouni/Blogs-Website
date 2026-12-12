@@ -8,14 +8,24 @@ import {
   CardTitle,
 } from "@/shared/ui/card";
 import type { Posts } from "@/shared/Types/general.type";
-import { Edit } from "lucide-react";
+import { Edit, Trash2 } from "lucide-react";
 import Image from "next/image";
-import { usePostsControllerDeletePost } from "@/shared/api/generated";
-import { notificationManager } from "@/shared/lib/notifications/notifications";
-import { ApiError } from "@/shared/lib/error/api.error";
-import { AlertDialogAction } from "@/shared/ui/alert-dialog";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/shared/ui/alert-dialog";
+import { Button } from "@/shared/ui/button";
+import { useState } from "react";
+import { useDeletePost } from "@/features/posts/delete-post/api/use-delete-post";
 
 type PostCardProps = {
   post: Posts;
@@ -27,45 +37,23 @@ const PostCardDashboard = ({ post }: PostCardProps) => {
     month: "short",
     day: "numeric",
   }).format(new Date(post.createdAt));
+
   const { data: session } = useSession();
+
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
   const router = useRouter();
-
-  const { mutate: deletePost, isPending } = usePostsControllerDeletePost({
-    request: {
-      headers: {
-        Authorization: `Bearer ${session?.user.accessToken}`,
-      },
-    },
-
-    mutation: {
-      onSuccess: () => {
-        notificationManager.success(
-          "Post Deleted",
-          "Post successfully deleted.",
-        );
-
-        router.refresh();
-      },
-
-      onError: (error: Error) => {
-        const appError = new ApiError(
-          new Error(error.message ?? "Delete Post failed."),
-        );
-
-        notificationManager.error(
-          "Delete Post Failed",
-          appError.displayMessage,
-        );
-      },
-    },
-  });
+  const [open, setOpen] = useState<boolean>(false);
+  const { mutate: deletePost, isPending } = useDeletePost(
+    session?.user.accessToken,
+  );
 
   return (
     <Card className="w-full min-w-0 h-[600px] group flex flex-col overflow-hidden bg-card text-foreground rounded-xl border border-border transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
       <div className="group/image relative w-full aspect-video overflow-hidden">
         {post.coverMedia?.id ? (
           <Image
-            src={`http://localhost:3002/media/${post.coverMedia.id}/access`}
+            src={`${API_URL}media/${post.coverMedia.id}/access`}
             alt={post.title}
             fill
             unoptimized
@@ -108,13 +96,12 @@ const PostCardDashboard = ({ post }: PostCardProps) => {
 
         <div className="mt-auto flex flex-wrap gap-2 pt-3">
           {post.tags.map((tag) => (
-            <Link
+            <Button
               key={tag.id}
-              href={`/tags/${tag.name}`}
               className="rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground transition-all duration-200 hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
             >
               #{tag.name}
-            </Link>
+            </Button>
           ))}
         </div>
       </CardContent>
@@ -125,7 +112,7 @@ const PostCardDashboard = ({ post }: PostCardProps) => {
             <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-border bg-primary/15">
               {post.author.avatarMedia?.id ? (
                 <Image
-                  src={`http://localhost:3002/media/${post.author.avatarMedia.id}/access`}
+                  src={`${API_URL}media/${post.author.avatarMedia.id}/access`}
                   alt={post.author.username}
                   fill
                   unoptimized
@@ -163,12 +150,52 @@ const PostCardDashboard = ({ post }: PostCardProps) => {
             <Edit size={17} />
             <span className="text-xs">Edit Posts</span>
           </Link>
-          <AlertDialogAction
-            disabled={isPending}
-            onClick={() => deletePost({ id: post.id })}
-          >
-            {isPending ? "Deleting..." : "Delete"}
-          </AlertDialogAction>
+          <AlertDialog open={open} onOpenChange={setOpen}>
+            <AlertDialogTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label={`Delete ${post.title}`}
+                />
+              }
+            >
+              <Trash2 className="size-4 text-destructive" />
+            </AlertDialogTrigger>
+
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete this post?</AlertDialogTitle>
+
+                <AlertDialogDescription>
+                  Are you sure you want to delete
+                  <strong> {post.title}</strong>? This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+
+                <AlertDialogAction
+                  disabled={isPending}
+                  onClick={() =>
+                    deletePost(
+                      { id: Number(post.id) },
+                      {
+                        onSuccess: () => {
+                          // router.refresh();
+                          window.location.reload();
+                          setOpen(false);
+                        },
+                      },
+                    )
+                  }
+                >
+                  {isPending ? "Deleting..." : "Delete"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </CardFooter>
     </Card>

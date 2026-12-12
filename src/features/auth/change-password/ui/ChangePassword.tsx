@@ -177,7 +177,7 @@ export function ChangePass() {
           <Button
             type="submit"
             form="change-password-form"
-            disabled={isPending || status !== "authenticated"}
+            disabled={isPending}
           >
             {isPending ? "Updating..." : "Update Password"}
           </Button>

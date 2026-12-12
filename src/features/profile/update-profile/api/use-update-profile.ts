@@ -4,6 +4,7 @@ import { useUsersControllerUpdateUser } from "@/shared/api/generated";
 import { notificationManager } from "@/shared/lib/notifications/notifications";
 import { ApiError } from "@/shared/lib/error/api.error";
 import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 
 type UseEditProfileProps = {
   userId: number;
@@ -13,6 +14,7 @@ type UseEditProfileProps = {
 export function useEditProfile({ userId, accessToken }: UseEditProfileProps) {
   const queryClient = useQueryClient();
 
+  const [isOpen, setOpen] = useState<boolean>(false);
   const { mutate: editProfile, isPending } = useUsersControllerUpdateUser({
     request: {
       headers: {
@@ -48,11 +50,15 @@ export function useEditProfile({ userId, accessToken }: UseEditProfileProps) {
     editProfile({
       id: userId,
       data,
-    });
+    },{onSuccess:()=>{
+      setOpen(false)
+    }});
   }
 
   return {
     updateProfile,
     isPending,
+    setOpen,
+    isOpen
   };
 }

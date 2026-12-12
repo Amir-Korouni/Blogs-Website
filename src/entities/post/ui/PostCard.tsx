@@ -73,13 +73,12 @@ const PostCard = ({ post }: PostCardProps) => {
 
         <div className="mt-auto flex flex-wrap gap-2 pt-3">
           {post.tags.map((tag) => (
-            <Link
+            <Button
               key={tag.id}
-              href={`/tags/${tag.name}`}
               className="rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground transition-all duration-200 hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
             >
               #{tag.name}
-            </Link>
+            </Button>
           ))}
         </div>
       </CardContent>
@@ -104,7 +103,6 @@ const PostCard = ({ post }: PostCardProps) => {
                   )}
                 </span>
               )}
-
             </div>
 
             <div className="flex min-w-0 flex-col gap-0.5">

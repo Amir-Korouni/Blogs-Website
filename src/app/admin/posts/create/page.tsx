@@ -1,4 +1,4 @@
-import CreatePost from "@/app/dashboard/create/page";
+import { CreatePosts } from "@/features/posts/create-post/ui/CreatePost";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ const Page = async () => {
             <h2 className="text-[clamp(1.4rem,4vw,2.4rem)]">Create Posts</h2>
           </div>
           <div>
-            <CreatePost />
+            <CreatePosts redirectTo="/admin/posts" />
           </div>
         </div>
       </div>

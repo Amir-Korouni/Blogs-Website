@@ -21,6 +21,7 @@ import { useSession } from "next-auth/react";
 import { useState } from "react";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { useChangePassword } from "../api/use-change-password";
+import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
   currentPassword: z.string().min(1, "Password must be at least 1 characters."),
@@ -48,17 +49,27 @@ const EditPass = () => {
   const accessToken = session?.user.accessToken;
 
   const { changePassword, isPending } = useChangePassword(accessToken ?? "");
+  const [open, setOpen] = useState<boolean>(false);
+  const router = useRouter();
 
   function onSubmit(data: z.infer<typeof formSchema>) {
-    changePassword({
-      data: data,
-    });
+    changePassword(
+      {
+        data: data,
+      },
+      {
+        onSuccess: () => {
+          router.push("/dashboard");
+          setOpen(false);
+        },
+      },
+    );
   }
 
   const [showPass, setShowPass] = useState<boolean>(false);
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <Form>
         <DialogTrigger
           render={
@@ -107,7 +118,7 @@ const EditPass = () => {
                     <FieldLabel htmlFor="form-rhf-ChangePass-title">
                       New Password
                     </FieldLabel>
-                    <div className="relative">
+                    <div className="relative w-full">
                       <Input
                         {...field}
                         id="form-rhf-ChangePass-title"

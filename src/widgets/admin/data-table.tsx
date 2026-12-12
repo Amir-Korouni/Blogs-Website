@@ -38,8 +38,9 @@ type PostTableProps = {
 };
 
 export function DataTable({ query, status, accessToken }: PostTableProps) {
-  const [selectedPostId, setSelectedPostId] = useState<number | null>(null);
   const queryClient = useQueryClient();
+
+  const [open, setOpen] = useState<boolean>(false);
 
   const { mutate: deletePost, isPending } = usePostsControllerDeletePost({
     request: {
@@ -55,7 +56,6 @@ export function DataTable({ query, status, accessToken }: PostTableProps) {
           "Post successfully deleted.",
         );
 
-        setSelectedPostId(null);
 
         queryClient.invalidateQueries({
           queryKey: ["/posts"],
@@ -147,12 +147,7 @@ export function DataTable({ query, status, accessToken }: PostTableProps) {
                       </Button>
                     </Link>
 
-                    <AlertDialog
-                      open={selectedPostId === post.id}
-                      onOpenChange={(open) => {
-                        setSelectedPostId(open ? post.id : null);
-                      }}
-                    >
+                    <AlertDialog open={open} onOpenChange={setOpen}>
                       <AlertDialogTrigger
                         render={
                           <Button
@@ -181,7 +176,16 @@ export function DataTable({ query, status, accessToken }: PostTableProps) {
 
                           <AlertDialogAction
                             disabled={isPending}
-                            onClick={() => deletePost({ id: Number(post.id) })}
+                            onClick={() =>
+                              deletePost(
+                                { id: Number(post.id) },
+                                {
+                                  onSuccess: () => {
+                                    setOpen(false);
+                                  },
+                                },
+                              )
+                            }
                           >
                             {isPending ? "Deleting..." : "Delete"}
                           </AlertDialogAction>
